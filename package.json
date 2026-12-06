@@ -1,0 +1,17 @@
+{
+  "name": "rgr",
+  "version": "1.0.0",
+  "description": "RGR: TLS handshake simulation over a routed mesh network with a root CA",
+  "private": true,
+  "scripts": {
+    "ca": "node ca.js",
+    "node": "node peer.js",
+    "demo": "node demo.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "node-forge": "^1.4.4"
+  }
+}

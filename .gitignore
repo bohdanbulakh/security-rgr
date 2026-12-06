@@ -1,0 +1,5 @@
+node_modules/
+pki/
+downloads/
+logs/
+.idea/
