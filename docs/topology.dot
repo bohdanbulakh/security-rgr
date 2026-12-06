@@ -1,0 +1,10 @@
+graph topology {
+    graph [rankdir=LR, bgcolor="white", pad=0.3, nodesep=0.6, ranksep=0.9, fontname="DejaVu Sans"];
+    node  [shape=circle, style=filled, fillcolor="#e8f0fe", color="#3367d6", penwidth=2, fontname="DejaVu Sans Bold", fontsize=18, width=0.7, fixedsize=true];
+    edge  [color="#5f6368", penwidth=2, fontname="DejaVu Sans", fontsize=10];
+
+    CA [shape=box, style="rounded,filled", fillcolor="#fef7e0", color="#f29900", label="CA (RGR Root CA)\nHTTP 127.0.0.1:4000\nдоступний усім вузлам", fontsize=11, width=2.2, height=0.8];
+    M  [fillcolor="#fce8e6", color="#d93025", label="M"];
+
+    A -- B; A -- C; B -- D; C -- D; D -- E; E -- F; F -- M;
+}
