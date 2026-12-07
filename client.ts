@@ -8,9 +8,11 @@ import { HostLink } from './lib/host.js';
 import { TlsClient } from './lib/tls-client.js';
 import { runCommands } from './lib/cli.js';
 import { createLogger } from './lib/log.js';
+import { ROOT } from './lib/paths.js';
+import { Role } from './lib/protocol.js';
 import topology from './lib/topology.js';
 
-const id = process.argv[2];
+const id = process.argv[2] ?? '';
 const spec = topology.clients[id];
 if (!spec) {
     console.error(`Usage: node client.js <${Object.keys(topology.clients).join('|')}>`);
@@ -27,7 +29,7 @@ async function main() {
 
     const transport = new HostLink({
         id,
-        role: 'client',
+        role: Role.CLIENT,
         router: spec.router,
         port: topology.routers[spec.router].port,
         mtu: topology.link.mtu,
@@ -38,7 +40,7 @@ async function main() {
         id,
         rootPem,
         verifyRemote: ca.verify,
-        downloadsDir: path.join(import.meta.dirname, 'downloads', id),
+        downloadsDir: path.join(ROOT, 'downloads', id),
         log,
     });
     transport.on('broadcast', (packet) => broadcast.receive(packet, { ca, rootPem, log }));
@@ -48,13 +50,13 @@ async function main() {
         help() {
             log('cli', 'commands: connect <server> | send <server> <text> | file <server> <path> | sessions | quit');
         },
-        async connect(peer) {
+        async connect(peer: string) {
             await tls.connect(peer);
         },
-        async send(peer, ...words) {
+        async send(peer: string, ...words: string[]) {
             await tls.sendText(peer, words.join(' '));
         },
-        async file(peer, filePath) {
+        async file(peer: string, filePath: string) {
             await tls.sendFile(peer, path.resolve(filePath));
         },
         sessions() {

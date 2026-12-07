@@ -11,9 +11,11 @@ import { TlsServer } from './lib/tls-server.js';
 import { runCommands } from './lib/cli.js';
 import { createLogger } from './lib/log.js';
 import { loadEnv } from './lib/env.js';
+import { ROOT } from './lib/paths.js';
+import { Role } from './lib/protocol.js';
 import topology from './lib/topology.js';
 
-const id = process.argv[2];
+const id = process.argv[2] ?? '';
 const spec = topology.servers[id];
 if (!spec) {
     console.error(`Usage: node server.js <${Object.keys(topology.servers).join('|')}>`);
@@ -28,7 +30,7 @@ const ca = createCaClient(process.env.CA_URL || `http://127.0.0.1:${topology.ca.
 async function main() {
     const rootPem = await ca.fetchRoot();
     const keys = pki.generateKeyPair();
-    let certPem;
+    let certPem: string;
     if (spec.rogue) {
         certPem = pki.createSelfSignedCertificate(id, keys);
         log('pki', 'rogue server: CA will not issue a certificate, using a self-signed one');
@@ -46,7 +48,7 @@ async function main() {
 
     const transport = new HostLink({
         id,
-        role: 'server',
+        role: Role.SERVER,
         router: spec.router,
         port: topology.routers[spec.router].port,
         mtu: topology.link.mtu,
@@ -57,7 +59,7 @@ async function main() {
         id,
         keys,
         certPem,
-        downloadsDir: path.join(import.meta.dirname, 'downloads', id),
+        downloadsDir: path.join(ROOT, 'downloads', id),
         log,
     });
     transport.on('broadcast', (packet) => broadcast.receive(packet, { ca, rootPem, log }));
@@ -67,13 +69,13 @@ async function main() {
         help() {
             log('cli', 'commands: send <client> <text> | file <client> <path> | bcast <text> | sessions | steal <server> | quit');
         },
-        async send(peer, ...words) {
+        async send(peer: string, ...words: string[]) {
             await tls.sendText(peer, words.join(' '));
         },
-        async file(peer, filePath) {
+        async file(peer: string, filePath: string) {
             await tls.sendFile(peer, path.resolve(filePath));
         },
-        bcast(...words) {
+        bcast(...words: string[]) {
             const body = broadcast.sign(id, words.join(' '), tls.privateKey);
             const bid = transport.broadcast(body);
             log('bcast', `broadcast ${id}:${bid} "${body.text}" signed with own private key (RSA-PSS)`);
@@ -83,9 +85,9 @@ async function main() {
             log('cli', lines.length ? `sessions of ${id}:` : 'no sessions');
             for (const line of lines) log('cli', `  ${line}`);
         },
-        async steal(name) {
+        async steal(name: string) {
             if (!spec.rogue) throw new Error('only a rogue server steals certificates');
-            const { cert } = await ca.request('GET', `/certs/${encodeURIComponent(name)}`);
+            const { cert } = await ca.request<{ cert: string }>('GET', `/certs/${encodeURIComponent(name)}`);
             tls.setCertificate(cert);
             log('evil', `now presenting the real certificate of ${name} (without its private key)`);
         },

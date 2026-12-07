@@ -2,10 +2,9 @@
 // Змінні, уже задані в оточенні процесу, мають пріоритет над значеннями з файлу.
 import fs from 'node:fs';
 import path from 'node:path';
+import { ROOT } from './paths.js';
 
-function loadEnv() {
-    const file = path.join(import.meta.dirname, '..', '.env');
+export function loadEnv(): void {
+    const file = path.join(ROOT, '.env');
     if (fs.existsSync(file)) process.loadEnvFile(file);
 }
-
-export { loadEnv };

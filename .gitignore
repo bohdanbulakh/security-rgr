@@ -4,3 +4,4 @@ downloads/
 logs/
 .idea/
 .env
+dist/

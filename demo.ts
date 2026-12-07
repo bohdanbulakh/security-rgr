@@ -1,14 +1,23 @@
 // Демонстрація: запускає центр сертифікації, маршрутизатори, сервери і клієнти
 // окремими процесами та проводить сценарій
-import { spawn } from 'node:child_process';
+import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { ROOT } from './lib/paths.js';
 import topology from './lib/topology.js';
 
+interface Waiter {
+    name: string;
+    pattern: RegExp;
+    resolve: (line: string) => void;
+    timer: NodeJS.Timeout;
+}
+
 const ENROLL_SECRET = crypto.randomBytes(16).toString('hex');
-const COLORS = {
+const COLORS: Record<string, string> = {
     CA: '\x1b[90m', A: '\x1b[37m', B: '\x1b[37m', C: '\x1b[37m', D: '\x1b[37m',
     E: '\x1b[37m', F: '\x1b[37m', G: '\x1b[37m',
     server1: '\x1b[36m', server2: '\x1b[34m', client1: '\x1b[32m', client2: '\x1b[33m',
@@ -16,20 +25,21 @@ const COLORS = {
 };
 const RESET = '\x1b[0m';
 
-fs.mkdirSync(path.join(import.meta.dirname, 'logs'), { recursive: true });
-const logFile = fs.createWriteStream(path.join(import.meta.dirname, 'logs', 'demo.log'));
-const processes = new Map();
-const waiters = [];
+fs.mkdirSync(path.join(ROOT, 'logs'), { recursive: true });
+const logFile = fs.createWriteStream(path.join(ROOT, 'logs', 'demo.log'));
+const processes = new Map<string, ChildProcessWithoutNullStreams>();
+const waiters: Waiter[] = [];
 
-function print(name, line) {
+function print(name: string, line: string): void {
     console.log(`${COLORS[name] || ''}${line}${RESET}`);
     // Процеси можуть дописати рядок уже після закриття лога під час зупинки
     if (!logFile.writableEnded) logFile.write(`${line}\n`);
 }
 
-function start(name, args, env) {
-    const child = spawn(process.execPath, args, {
-        cwd: import.meta.dirname,
+// Кожен застосунок - окремий процес Node.js; скомпільовані файли лежать поруч із demo.js
+function start(name: string, [script, ...args]: string[], env: Record<string, string>): void {
+    const child = spawn(process.execPath, [path.join(import.meta.dirname, script), ...args], {
+        cwd: ROOT,
         env: { ...process.env, ...env },
         stdio: ['pipe', 'pipe', 'pipe'],
     });
@@ -51,33 +61,35 @@ function start(name, args, env) {
     });
 }
 
-function waitFor(name, pattern, timeout = 60000) {
-    return new Promise((resolve, reject) => {
-        const waiter = { name, pattern, resolve };
-        waiter.timer = setTimeout(() => {
+function waitFor(name: string, pattern: RegExp, timeout = 60000): Promise<string> {
+    const { promise, resolve, reject } = Promise.withResolvers<string>();
+    const waiter: Waiter = {
+        name,
+        pattern,
+        resolve,
+        timer: setTimeout(() => {
             waiters.splice(waiters.indexOf(waiter), 1);
             reject(new Error(`timeout waiting for ${name}: ${pattern}`));
-        }, timeout);
-        waiters.push(waiter);
-    });
+        }, timeout),
+    };
+    waiters.push(waiter);
+    return promise;
 }
 
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
 let stepNumber = 0;
-function step(title) {
+function step(title: string): void {
     stepNumber++;
     print('demo', '');
     print('demo', `=============== Крок ${stepNumber}. ${title} ===============`);
 }
 
-function command(name, line) {
+function command(name: string, line: string): void {
     print('demo', `>>> ${name}$ ${line}`);
-    processes.get(name).stdin.write(`${line}\n`);
+    processes.get(name)!.stdin.write(`${line}\n`);
 }
 
 let stopping = false;
-function stopAll() {
+function stopAll(): void {
     stopping = true;
     for (const child of processes.values()) child.kill();
 }
@@ -187,7 +199,7 @@ async function main() {
     logFile.end();
 }
 
-main().catch((e) => {
+main().catch((e: Error) => {
     print('demo', `Demo failed: ${e.message}`);
     stopAll();
     process.exitCode = 1;

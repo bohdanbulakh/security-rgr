@@ -1,7 +1,10 @@
-// Команди зі stdin для клієнта і сервера
+// Команди зі stdin для клієнта, сервера і маршрутизатора
 import readline from 'node:readline';
+import type { Log } from './log.js';
 
-function runCommands(commands, log) {
+export type Commands = Record<string, (...args: string[]) => unknown>;
+
+export function runCommands(commands: Commands, log: Log): void {
     readline.createInterface({ input: process.stdin, terminal: false }).on('line', (line) => {
         const [name, ...args] = line.trim().split(/\s+/);
         if (!name) return;
@@ -12,8 +15,6 @@ function runCommands(commands, log) {
         }
         Promise.resolve()
             .then(() => command(...args))
-            .catch((e) => log('cli', `${name} failed: ${e.message}`));
+            .catch((e: Error) => log('cli', `${name} failed: ${e.message}`));
     });
 }
-
-export { runCommands };

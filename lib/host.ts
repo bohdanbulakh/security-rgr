@@ -4,15 +4,45 @@
 import net from 'node:net';
 import { EventEmitter } from 'node:events';
 import { Link } from './link.js';
+import type { Log } from './log.js';
+import {
+    MessageType, PacketType,
+    type BroadcastBody, type BroadcastPacket, type Packet, type Role, type TlsMessage, type TlsPacket,
+} from './protocol.js';
 
 const RECONNECT_DELAY = 300;
 
-function describe(body) {
-    return body.t === 'record' ? `tls/record:${body.kind}#${body.seq}` : `tls/${body.t}`;
+function describe(body: TlsMessage): string {
+    return body.t === MessageType.RECORD ? `tls/record:${body.kind}#${body.seq}` : `tls/${body.t}`;
 }
 
-class HostLink extends EventEmitter {
-    constructor({ id, role, router, port, mtu, log }) {
+export interface HostLinkOptions {
+    id: string;
+    role: Role;
+    router: string;
+    port: number;
+    mtu: number;
+    log: Log;
+}
+
+interface HostLinkEvents {
+    attached: [];
+    packet: [TlsPacket];
+    broadcast: [BroadcastPacket];
+    unreachable: [string];
+}
+
+export class HostLink extends EventEmitter<HostLinkEvents> {
+    readonly id: string;
+    readonly role: Role;
+    readonly router: string;
+    private readonly port: number;
+    private readonly mtu: number;
+    private readonly log: Log;
+    private link: Link | null = null;
+    private attached = false;
+
+    constructor({ id, role, router, port, mtu, log }: HostLinkOptions) {
         super();
         this.id = id;
         this.role = role;
@@ -20,11 +50,9 @@ class HostLink extends EventEmitter {
         this.port = port;
         this.mtu = mtu;
         this.log = log;
-        this.link = null;
-        this.attached = false;
     }
 
-    start() {
+    start(): void {
         const socket = net.connect(this.port, '127.0.0.1');
         const retry = () => {
             socket.destroy();
@@ -42,43 +70,44 @@ class HostLink extends EventEmitter {
                 setTimeout(() => this.start(), RECONNECT_DELAY);
             });
             this.link = link;
-            link.send({ type: 'host-hello', id: this.id, role: this.role });
+            link.send({ type: PacketType.HOST_HELLO, id: this.id, role: this.role });
         });
     }
 
-    onPacket(packet) {
+    private onPacket(packet: Packet): void {
         switch (packet.type) {
-            case 'host-accept':
+            case PacketType.HOST_ACCEPT:
                 this.attached = true;
                 this.log('link', `attached to router ${packet.router} as ${this.role} "${this.id}"`);
                 this.emit('attached');
                 return;
-            case 'host-reject':
+            case PacketType.HOST_REJECT:
                 this.log('link', `router ${this.router} rejected the connection: ${packet.reason}`);
                 return;
-            case 'tls':
-                return this.emit('packet', packet);
-            case 'bcast':
-                return this.emit('broadcast', packet);
-            case 'unreachable':
-                return this.emit('unreachable', packet.dst);
+            case PacketType.TLS:
+                this.emit('packet', packet as TlsPacket);
+                return;
+            case PacketType.BCAST:
+                this.emit('broadcast', packet as BroadcastPacket);
+                return;
+            case PacketType.UNREACHABLE:
+                this.emit('unreachable', packet.dst);
+                return;
             default:
         }
     }
 
-    sendTo(dst, type, body) {
-        if (!this.attached) return false;
-        const { frames, bytes } = this.link.send({ type, dst, body });
+    sendTo(dst: string, body: TlsMessage): boolean {
+        if (!this.attached || !this.link) return false;
+        const { frames, bytes } = this.link.send({ type: PacketType.TLS, dst, body });
         this.log('send', `${describe(body)} -> ${dst} via router ${this.router}: ${bytes} B in ${frames} frame(s)`);
         return true;
     }
 
-    broadcast(body) {
-        if (!this.attached) throw new Error(`not attached to router ${this.router}`);
+    broadcast(body: BroadcastBody): string {
+        if (!this.attached || !this.link) throw new Error(`not attached to router ${this.router}`);
         const bid = Math.random().toString(16).slice(2, 10);
-        this.link.send({ type: 'bcast', bid, body });
+        this.link.send({ type: PacketType.BCAST, bid, body });
         return bid;
     }
 }
-
-export { HostLink };

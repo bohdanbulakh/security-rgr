@@ -2,26 +2,64 @@
 // Кожен пакет ріжеться на кадри розміром не більше MTU, кадри йдуть по одному
 // з затримкою, яка відповідає пропускній здатності каналу.
 import { EventEmitter } from 'node:events';
+import type { Socket } from 'node:net';
+import type { Packet } from './protocol.js';
 
 // Заголовок кадру: id пакета (4 байти), номер кадру (2), кількість кадрів (2)
-const HEADER_SIZE = 8;
+export const HEADER_SIZE = 8;
 
-class Link extends EventEmitter {
-    constructor(socket, { mtu, bandwidth, latency }) {
+export interface LinkOptions {
+    // Максимальний розмір кадру, байтів
+    mtu: number;
+    // Пропускна здатність, байтів/с
+    bandwidth: number;
+    // Затримка поширення, мс
+    latency: number;
+}
+
+export interface LinkStats {
+    packetsOut: number;
+    framesOut: number;
+    bytesOut: number;
+    packetsIn: number;
+    framesIn: number;
+    oversized: number;
+}
+
+interface PartialPacket {
+    count: number;
+    parts: Buffer[];
+    received: number;
+}
+
+interface LinkEvents {
+    packet: [Packet];
+    close: [];
+}
+
+export class Link extends EventEmitter<LinkEvents> {
+    readonly mtu: number;
+    bandwidth: number;
+    latency: number;
+    // Хто на іншому кінці: сусідній маршрутизатор або підключений кінцевий вузол
+    peer: string | null = null;
+    host: string | null = null;
+    readonly stats: LinkStats = { packetsOut: 0, framesOut: 0, bytesOut: 0, packetsIn: 0, framesIn: 0, oversized: 0 };
+    private readonly socket: Socket;
+    private readonly queue: Buffer[] = [];
+    private sending = false;
+    private closing = false;
+    private nextPacketId = 1;
+    private readonly partial = new Map<number, PartialPacket>();
+    private buffer = Buffer.alloc(0);
+
+    constructor(socket: Socket, { mtu, bandwidth, latency }: LinkOptions) {
         super();
         if (mtu <= HEADER_SIZE) throw new Error(`MTU must be greater than ${HEADER_SIZE}`);
         this.socket = socket;
         this.mtu = mtu;
         this.bandwidth = bandwidth;
         this.latency = latency;
-        this.peer = null;
-        this.queue = [];
-        this.sending = false;
-        this.closing = false;
-        this.nextPacketId = 1;
-        this.partial = new Map();
-        this.buffer = Buffer.alloc(0);
-        this.stats = { packetsOut: 0, framesOut: 0, bytesOut: 0, packetsIn: 0, framesIn: 0, oversized: 0 };
 
         socket.setNoDelay(true);
         socket.on('data', (data) => this.onData(data));
@@ -30,7 +68,7 @@ class Link extends EventEmitter {
     }
 
     // Повертає кількість кадрів, на які розрізано пакет
-    send(packet) {
+    send(packet: Packet): { frames: number; bytes: number } {
         const payload = Buffer.from(JSON.stringify(packet));
         const chunkSize = this.mtu - HEADER_SIZE;
         const count = Math.max(1, Math.ceil(payload.length / chunkSize));
@@ -49,7 +87,7 @@ class Link extends EventEmitter {
         return { frames: count, bytes: payload.length };
     }
 
-    pump() {
+    private pump(): void {
         if (this.sending) return;
         const frame = this.queue.shift();
         if (!frame) {
@@ -72,7 +110,7 @@ class Link extends EventEmitter {
         }, delay);
     }
 
-    onData(data) {
+    private onData(data: Buffer): void {
         this.buffer = Buffer.concat([this.buffer, data]);
         while (this.buffer.length >= 2) {
             const length = this.buffer.readUInt16BE(0);
@@ -83,7 +121,7 @@ class Link extends EventEmitter {
         }
     }
 
-    onFrame(frame) {
+    private onFrame(frame: Buffer): void {
         // Радіо не передає кадри, більші за MTU
         if (frame.length > this.mtu || frame.length < HEADER_SIZE) {
             this.stats.oversized++;
@@ -95,7 +133,7 @@ class Link extends EventEmitter {
         const count = frame.readUInt16BE(6);
         let entry = this.partial.get(id);
         if (!entry) {
-            entry = { count, parts: new Array(count), received: 0 };
+            entry = { count, parts: new Array<Buffer>(count), received: 0 };
             this.partial.set(id, entry);
         }
         if (index >= entry.count || entry.parts[index]) return;
@@ -105,7 +143,7 @@ class Link extends EventEmitter {
         // Усі кадри на місці - збираємо пакет
         this.partial.delete(id);
         this.stats.packetsIn++;
-        let packet;
+        let packet: Packet;
         try {
             packet = JSON.parse(Buffer.concat(entry.parts).toString());
         } catch {
@@ -115,14 +153,12 @@ class Link extends EventEmitter {
     }
 
     // Закрити з'єднання, коли черга кадрів спорожніє
-    end() {
+    end(): void {
         this.closing = true;
         this.pump();
     }
 
-    close() {
+    close(): void {
         this.socket.destroy();
     }
 }
-
-export { Link, HEADER_SIZE };

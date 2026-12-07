@@ -1,12 +1,15 @@
 // Підпис бродкасту: сервер підписує повідомлення своїм закритим ключем (RSA-PSS),
 // отримувачі перевіряють підпис сертифікатом відправника, виданим CA
 import crypto from 'node:crypto';
+import type { CaClient } from './ca-client.js';
+import type { Log } from './log.js';
+import type { BroadcastBody, BroadcastPacket } from './protocol.js';
 
-function payload(src, text, ts) {
+function payload(src: string, text: string, ts: number): Buffer {
     return Buffer.from(JSON.stringify({ src, text, ts }));
 }
 
-function sign(src, text, privateKey) {
+export function sign(src: string, text: string, privateKey: crypto.KeyObject): BroadcastBody {
     const ts = Date.now();
     const signature = crypto.sign('sha256', payload(src, text, ts), {
         key: privateKey,
@@ -16,7 +19,7 @@ function sign(src, text, privateKey) {
 }
 
 // Повідомлення з мережі на кінцевому вузлі: перевірити підпис і записати в лог
-async function receive(packet, { ca, rootPem, log }) {
+export async function receive(packet: BroadcastPacket, { ca, rootPem, log }: { ca: CaClient; rootPem: string; log: Log }): Promise<void> {
     const { text, ts, signature } = packet.body;
     try {
         const cert = await ca.certificateOf(packet.src, rootPem);
@@ -29,8 +32,6 @@ async function receive(packet, { ca, rootPem, log }) {
         log('bcast', `message from ${packet.src} (router ${packet.origin}, ${packet.hops} hop(s)): "${text}" `
             + `(signature ${ok ? 'valid' : 'INVALID'})`);
     } catch (e) {
-        log('bcast', `message from ${packet.src}: "${text}" (cannot verify sender: ${e.message})`);
+        log('bcast', `message from ${packet.src}: "${text}" (cannot verify sender: ${(e as Error).message})`);
     }
 }
-
-export { sign, receive };

@@ -7,17 +7,26 @@ import * as pki from './lib/pki.js';
 import { checkEnrollToken } from './lib/enroll.js';
 import { createLogger } from './lib/log.js';
 import { loadEnv } from './lib/env.js';
+import { ROOT } from './lib/paths.js';
 import topology from './lib/topology.js';
+
+// Відповідь обробника: HTTP-статус і тіло JSON
+type Reply = [status: number, body: object];
+
+interface IssuedEntry {
+    pem: string;
+    serial: string;
+}
 
 loadEnv();
 const PORT = Number(process.env.CA_PORT) || topology.ca.port;
-const ENROLL_SECRET = process.env.ENROLL_SECRET;
 const log = createLogger('CA');
 
-if (!ENROLL_SECRET) {
+if (!process.env.ENROLL_SECRET) {
     console.error('ENROLL_SECRET is not set (add it to .env, see .env.example)');
     process.exit(1);
 }
+const ENROLL_SECRET: string = process.env.ENROLL_SECRET;
 
 // Реєстр: сертифікат можна отримати лише для сервера з топології, який не позначений як rogue
 const registry = new Set(
@@ -26,24 +35,24 @@ const registry = new Set(
 
 const rootKeys = pki.generateKeyPair();
 const rootPem = pki.createRootCertificate(rootKeys);
-const pkiDir = path.join(import.meta.dirname, 'pki');
+const pkiDir = path.join(ROOT, 'pki');
 fs.mkdirSync(pkiDir, { recursive: true });
 fs.writeFileSync(path.join(pkiDir, 'root.crt'), rootPem);
 
 // name -> { pem, serial }: чинний сертифікат кожного сервера
-const issued = new Map();
-const revoked = new Set();
+const issued = new Map<string, IssuedEntry>();
+const revoked = new Set<string>();
 
-function send(res, status, body) {
+function send(res: http.ServerResponse, status: number, body: object): void {
     res.writeHead(status, { 'content-type': 'application/json' });
     res.end(JSON.stringify(body));
 }
 
-function readJson(req) {
+function readJson<T>(req: http.IncomingMessage): Promise<Partial<T>> {
     return new Promise((resolve, reject) => {
         let size = 0;
-        const chunks = [];
-        req.on('data', (chunk) => {
+        const chunks: Buffer[] = [];
+        req.on('data', (chunk: Buffer) => {
             size += chunk.length;
             if (size > 64 * 1024) {
                 reject(new Error('request is too large'));
@@ -63,14 +72,14 @@ function readJson(req) {
     });
 }
 
-function enroll({ name, token, csr }) {
-    if (!registry.has(name)) return [403, { error: `server "${name}" is not registered at CA` }];
+function enroll({ name, token, csr }: Partial<{ name: string; token: string; csr: string }>): Reply {
+    if (!name || !csr || !registry.has(name)) return [403, { error: `server "${name}" is not registered at CA` }];
     if (!checkEnrollToken(ENROLL_SECRET, name, token)) return [403, { error: 'invalid enrollment token' }];
-    let parsed;
+    let parsed: ReturnType<typeof pki.parseCsr>;
     try {
         parsed = pki.parseCsr(csr);
     } catch (e) {
-        return [400, { error: e.message }];
+        return [400, { error: (e as Error).message }];
     }
     if (parsed.commonName !== name) {
         return [400, { error: `CSR is for "${parsed.commonName}", not "${name}"` }];
@@ -83,14 +92,14 @@ function enroll({ name, token, csr }) {
     return [200, { cert: cert.pem }];
 }
 
-function verify({ cert, name }) {
-    const result = pki.verifyCertificate(cert, rootPem, { expectedName: name });
+function verify({ cert, name }: Partial<{ cert: string; name: string }>): Reply {
+    let result = pki.verifyCertificate(String(cert), rootPem, { expectedName: name });
     if (result.valid) {
-        const current = issued.get(result.subject);
+        const current = result.subject ? issued.get(result.subject) : undefined;
         if (revoked.has(result.serial)) {
-            Object.assign(result, { valid: false, reason: 'certificate is revoked' });
+            result = { ...result, valid: false, reason: 'certificate is revoked' };
         } else if (!current || current.serial !== result.serial) {
-            Object.assign(result, { valid: false, reason: 'certificate is not registered at CA' });
+            result = { ...result, valid: false, reason: 'certificate is not registered at CA' };
         }
     }
     const verdict = result.valid ? 'OK' : `REJECTED (${result.reason})`;
@@ -100,7 +109,7 @@ function verify({ cert, name }) {
 
 const server = http.createServer(async (req, res) => {
     try {
-        const url = new URL(req.url, 'http://ca');
+        const url = new URL(req.url ?? '/', 'http://ca');
         if (req.method === 'GET' && url.pathname === '/root') {
             return send(res, 200, { root: rootPem });
         }
@@ -116,7 +125,7 @@ const server = http.createServer(async (req, res) => {
         }
         send(res, 404, { error: 'not found' });
     } catch (e) {
-        send(res, 400, { error: e.message });
+        send(res, 400, { error: (e as Error).message });
     }
 });
 

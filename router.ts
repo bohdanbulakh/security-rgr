@@ -2,11 +2,12 @@
 // маршрутизаторами, будує маршрути (link-state), пересилає пакети клієнтів і серверів
 // та бродкаст. Вмісту TLS-записів маршрутизатор не бачить: лише шифротекст.
 import { Network } from './lib/network.js';
+import { Role } from './lib/protocol.js';
 import { runCommands } from './lib/cli.js';
 import { createLogger } from './lib/log.js';
 import topology from './lib/topology.js';
 
-const id = process.argv[2];
+const id = process.argv[2] ?? '';
 const spec = topology.routers[id];
 if (!spec) {
     console.error(`Usage: node router.js <${Object.keys(topology.routers).join('|')}>`);
@@ -24,8 +25,8 @@ const neighbors = topology.links
     .filter((link) => link.includes(id))
     .map(([a, b]) => (a === id ? b : a));
 // Клієнти й сервери, які за топологією підключаються саме до цього маршрутизатора
-const hosts = {};
-for (const [role, group] of [['server', topology.servers], ['client', topology.clients]]) {
+const hosts: Record<string, Role> = {};
+for (const [role, group] of [[Role.SERVER, topology.servers], [Role.CLIENT, topology.clients]] as const) {
     for (const [name, host] of Object.entries(group)) {
         if (host.router === id) hosts[name] = role;
     }
@@ -47,11 +48,11 @@ runCommands({
         log('cli', `link stats of ${id}: sent ${s.packetsOut} packets in ${s.framesOut} frames (${s.bytesOut} B), `
             + `received ${s.packetsIn} packets in ${s.framesIn} frames, oversized frames dropped: ${s.oversized}`);
     },
-    down(peer) {
+    down(peer: string) {
         if (!network.shutdownLink(peer)) throw new Error(`no link to ${peer}`);
         log('cli', `link ${id} <-> ${peer} is going down`);
     },
-    tamper(mode) {
+    tamper(mode: string) {
         network.tamper = mode === 'on';
         log('cli', `tampering with forwarded records: ${network.tamper ? 'ON' : 'off'}`);
     },

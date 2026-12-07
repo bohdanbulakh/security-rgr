@@ -4,9 +4,35 @@ import forge from 'node-forge';
 const { pki, md } = forge;
 
 const ORGANIZATION = 'KPI RGR Mesh';
-const ROOT_NAME = 'RGR Root CA';
+export const ROOT_NAME = 'RGR Root CA';
 
-function generateKeyPair() {
+// Ключі у форматі PEM
+export interface KeyPair {
+    publicKey: string;
+    privateKey: string;
+}
+
+export interface IssuedCertificate {
+    pem: string;
+    serial: string;
+    commonName: string | null;
+    notAfter: Date;
+}
+
+export interface CertificateInfo {
+    subject: string | null;
+    issuer: string | null;
+    serial: string;
+    validTo: string;
+    fingerprint: string;
+}
+
+// Результат перевірки сертифіката: підстави відмови або дані чинного сертифіката
+export type CertificateCheck =
+    | { valid: true; subject: string | null; issuer: string | null; serial: string }
+    | { valid: false; reason: string; subject?: string | null; issuer?: string | null; serial?: string };
+
+export function generateKeyPair(): KeyPair {
     return crypto.generateKeyPairSync('rsa', {
         modulusLength: 2048,
         publicKeyEncoding: { type: 'spki', format: 'pem' },
@@ -15,13 +41,13 @@ function generateKeyPair() {
 }
 
 // Серійний номер X.509 - додатне ціле, тому старший біт обнуляємо
-function randomSerial() {
+function randomSerial(): string {
     const bytes = crypto.randomBytes(16);
     bytes[0] &= 0x7f;
     return bytes.toString('hex');
 }
 
-function subjectAttributes(commonName) {
+function subjectAttributes(commonName: string): forge.pki.CertificateField[] {
     return [
         { name: 'countryName', value: 'UA' },
         { name: 'organizationName', value: ORGANIZATION },
@@ -29,13 +55,13 @@ function subjectAttributes(commonName) {
     ];
 }
 
-function setValidity(cert, days) {
+function setValidity(cert: forge.pki.Certificate, days: number): void {
     cert.validity.notBefore = new Date(Date.now() - 60 * 1000);
     cert.validity.notAfter = new Date(Date.now() + days * 24 * 3600 * 1000);
 }
 
 // Самопідписаний кореневий сертифікат центру сертифікації
-function createRootCertificate(keys, days = 365) {
+export function createRootCertificate(keys: KeyPair, days = 365): string {
     const cert = pki.createCertificate();
     cert.publicKey = pki.publicKeyFromPem(keys.publicKey);
     cert.serialNumber = randomSerial();
@@ -53,7 +79,7 @@ function createRootCertificate(keys, days = 365) {
 }
 
 // Самопідписаний сертифікат вузла - так робить вузол-зловмисник, якому CA сертифікат не видасть
-function createSelfSignedCertificate(name, keys, days = 365) {
+export function createSelfSignedCertificate(name: string, keys: KeyPair, days = 365): string {
     const cert = pki.createCertificate();
     cert.publicKey = pki.publicKeyFromPem(keys.publicKey);
     cert.serialNumber = randomSerial();
@@ -70,7 +96,7 @@ function createSelfSignedCertificate(name, keys, days = 365) {
 }
 
 // Запит на підпис сертифіката (CSR, PKCS#10): відкритий ключ + ім'я, підписані закритим ключем вузла
-function createCsr(name, keys) {
+export function createCsr(name: string, keys: KeyPair): string {
     const csr = pki.createCertificationRequest();
     csr.publicKey = pki.publicKeyFromPem(keys.publicKey);
     csr.setSubject(subjectAttributes(name));
@@ -78,20 +104,22 @@ function createCsr(name, keys) {
     return pki.certificationRequestToPem(csr);
 }
 
-function parseCsr(csrPem) {
+export function parseCsr(csrPem: string): { csr: forge.pki.CertificateSigningRequest; commonName: string | null } {
     const csr = pki.certificationRequestFromPem(csrPem);
     // Підпис CSR доводить, що запитувач володіє закритим ключем
     if (!csr.verify()) throw new Error('CSR signature is invalid');
     const cn = csr.subject.getField('CN');
-    return { csr, commonName: cn ? cn.value : null };
+    return { csr, commonName: cn ? String(cn.value) : null };
 }
 
 // CA підписує CSR своїм закритим ключем і видає сертифікат вузла
-function issueCertificate({ csrPem, caCertPem, caKeyPem, days = 30 }) {
+export function issueCertificate(
+    { csrPem, caCertPem, caKeyPem, days = 30 }: { csrPem: string; caCertPem: string; caKeyPem: string; days?: number },
+): IssuedCertificate {
     const { csr, commonName } = parseCsr(csrPem);
     const caCert = pki.certificateFromPem(caCertPem);
     const cert = pki.createCertificate();
-    cert.publicKey = csr.publicKey;
+    cert.publicKey = csr.publicKey!;
     cert.serialNumber = randomSerial();
     setValidity(cert, days);
     cert.setSubject(csr.subject.attributes);
@@ -114,12 +142,12 @@ function issueCertificate({ csrPem, caCertPem, caKeyPem, days = 30 }) {
     };
 }
 
-function field(dn, name) {
+function field(dn: string, name: string): string | null {
     const match = new RegExp(`^${name}=(.*)$`, 'm').exec(dn || '');
     return match ? match[1] : null;
 }
 
-function describeCertificate(pem) {
+export function describeCertificate(pem: string): CertificateInfo {
     const cert = new crypto.X509Certificate(pem);
     return {
         subject: field(cert.subject, 'CN'),
@@ -131,8 +159,8 @@ function describeCertificate(pem) {
 }
 
 // Перевірка сертифіката вузла кореневим сертифікатом (довіреним якорем)
-function verifyCertificate(certPem, rootPem, { expectedName } = {}) {
-    let cert;
+export function verifyCertificate(certPem: string, rootPem: string, { expectedName }: { expectedName?: string } = {}): CertificateCheck {
+    let cert: crypto.X509Certificate;
     try {
         cert = new crypto.X509Certificate(certPem);
     } catch {
@@ -142,7 +170,7 @@ function verifyCertificate(certPem, rootPem, { expectedName } = {}) {
     const subject = field(cert.subject, 'CN');
     const issuer = field(cert.issuer, 'CN');
     const result = { subject, issuer, serial: cert.serialNumber.toLowerCase() };
-    const fail = (reason) => ({ ...result, valid: false, reason });
+    const fail = (reason: string): CertificateCheck => ({ ...result, valid: false, reason });
 
     if (!cert.checkIssued(root)) {
         return fail(`issuer "${issuer}" is not the trusted root CA`);
@@ -163,14 +191,3 @@ function verifyCertificate(certPem, rootPem, { expectedName } = {}) {
     return { ...result, valid: true };
 }
 
-export {
-    ROOT_NAME,
-    generateKeyPair,
-    createRootCertificate,
-    createSelfSignedCertificate,
-    createCsr,
-    parseCsr,
-    issueCertificate,
-    describeCertificate,
-    verifyCertificate,
-};

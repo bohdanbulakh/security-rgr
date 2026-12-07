@@ -5,16 +5,23 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "ca": "node ca.js",
-    "router": "node router.js",
-    "server": "node server.js",
-    "client": "node client.js",
-    "demo": "node demo.js"
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "ca": "node dist/ca.js",
+    "router": "node dist/router.js",
+    "server": "node dist/server.js",
+    "client": "node dist/client.js",
+    "demo": "tsc && node dist/demo.js"
   },
   "engines": {
     "node": ">=22"
   },
   "dependencies": {
     "node-forge": "^1.4.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/node-forge": "^1.3.14",
+    "typescript": "^7.0.2"
   }
 }
