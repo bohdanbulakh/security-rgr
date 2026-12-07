@@ -1,10 +1,10 @@
 // Маршрутизатор - вузол розподіленої мережі. Тримає повільні радіоканали з сусідніми
 // маршрутизаторами, будує маршрути (link-state), пересилає пакети клієнтів і серверів
 // та бродкаст. Вмісту TLS-записів маршрутизатор не бачить: лише шифротекст.
-const { Network } = require('./lib/network');
-const { runCommands } = require('./lib/cli');
-const { createLogger } = require('./lib/log');
-const topology = require('./topology.json');
+import { Network } from './lib/network.js';
+import { runCommands } from './lib/cli.js';
+import { createLogger } from './lib/log.js';
+import topology from './lib/topology.js';
 
 const id = process.argv[2];
 const spec = topology.routers[id];

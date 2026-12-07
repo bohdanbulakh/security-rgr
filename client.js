@@ -1,14 +1,14 @@
 // TLS-клієнт - окремий застосунок. Має лише довірений кореневий сертифікат CA,
 // власного сертифіката не має. Підключається до свого маршрутизатора і виконує
 // рукостискання з будь-яким сервером мережі.
-const path = require('path');
-const broadcast = require('./lib/broadcast');
-const { createCaClient } = require('./lib/ca-client');
-const { HostLink } = require('./lib/host');
-const { TlsClient } = require('./lib/tls-client');
-const { runCommands } = require('./lib/cli');
-const { createLogger } = require('./lib/log');
-const topology = require('./topology.json');
+import path from 'node:path';
+import * as broadcast from './lib/broadcast.js';
+import { createCaClient } from './lib/ca-client.js';
+import { HostLink } from './lib/host.js';
+import { TlsClient } from './lib/tls-client.js';
+import { runCommands } from './lib/cli.js';
+import { createLogger } from './lib/log.js';
+import topology from './lib/topology.js';
 
 const id = process.argv[2];
 const spec = topology.clients[id];
@@ -38,7 +38,7 @@ async function main() {
         id,
         rootPem,
         verifyRemote: ca.verify,
-        downloadsDir: path.join(__dirname, 'downloads', id),
+        downloadsDir: path.join(import.meta.dirname, 'downloads', id),
         log,
     });
     transport.on('broadcast', (packet) => broadcast.receive(packet, { ca, rootPem, log }));

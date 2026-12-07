@@ -1,13 +1,13 @@
 // Центр сертифікації (CA) - окремий застосунок. Видає сертифікати серверам
 // за запитом CSR і перевіряє сертифікати на запит клієнтів.
-const http = require('http');
-const fs = require('fs');
-const path = require('path');
-const pki = require('./lib/pki');
-const { checkEnrollToken } = require('./lib/enroll');
-const { createLogger } = require('./lib/log');
-const { loadEnv } = require('./lib/env');
-const topology = require('./topology.json');
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import * as pki from './lib/pki.js';
+import { checkEnrollToken } from './lib/enroll.js';
+import { createLogger } from './lib/log.js';
+import { loadEnv } from './lib/env.js';
+import topology from './lib/topology.js';
 
 loadEnv();
 const PORT = Number(process.env.CA_PORT) || topology.ca.port;
@@ -26,7 +26,7 @@ const registry = new Set(
 
 const rootKeys = pki.generateKeyPair();
 const rootPem = pki.createRootCertificate(rootKeys);
-const pkiDir = path.join(__dirname, 'pki');
+const pkiDir = path.join(import.meta.dirname, 'pki');
 fs.mkdirSync(pkiDir, { recursive: true });
 fs.writeFileSync(path.join(pkiDir, 'root.crt'), rootPem);
 

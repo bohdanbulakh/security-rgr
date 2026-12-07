@@ -1,11 +1,11 @@
 // Демонстрація: запускає центр сертифікації, маршрутизатори, сервери і клієнти
 // окремими процесами та проводить сценарій
-const { spawn } = require('child_process');
-const crypto = require('crypto');
-const fs = require('fs');
-const path = require('path');
-const readline = require('readline');
-const topology = require('./topology.json');
+import { spawn } from 'node:child_process';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import readline from 'node:readline';
+import topology from './lib/topology.js';
 
 const ENROLL_SECRET = crypto.randomBytes(16).toString('hex');
 const COLORS = {
@@ -16,8 +16,8 @@ const COLORS = {
 };
 const RESET = '\x1b[0m';
 
-fs.mkdirSync(path.join(__dirname, 'logs'), { recursive: true });
-const logFile = fs.createWriteStream(path.join(__dirname, 'logs', 'demo.log'));
+fs.mkdirSync(path.join(import.meta.dirname, 'logs'), { recursive: true });
+const logFile = fs.createWriteStream(path.join(import.meta.dirname, 'logs', 'demo.log'));
 const processes = new Map();
 const waiters = [];
 
@@ -29,7 +29,7 @@ function print(name, line) {
 
 function start(name, args, env) {
     const child = spawn(process.execPath, args, {
-        cwd: __dirname,
+        cwd: import.meta.dirname,
         env: { ...process.env, ...env },
         stdio: ['pipe', 'pipe', 'pipe'],
     });

@@ -1,17 +1,17 @@
 // TLS-сервер - окремий застосунок. Під час запуску генерує ключі, отримує сертифікат
 // у центрі сертифікації за запитом CSR і підключається до свого маршрутизатора.
 // Приймає рукостискання від клієнтів з будь-якої частини мережі.
-const path = require('path');
-const pki = require('./lib/pki');
-const broadcast = require('./lib/broadcast');
-const { enrollToken } = require('./lib/enroll');
-const { createCaClient } = require('./lib/ca-client');
-const { HostLink } = require('./lib/host');
-const { TlsServer } = require('./lib/tls-server');
-const { runCommands } = require('./lib/cli');
-const { createLogger } = require('./lib/log');
-const { loadEnv } = require('./lib/env');
-const topology = require('./topology.json');
+import path from 'node:path';
+import * as pki from './lib/pki.js';
+import * as broadcast from './lib/broadcast.js';
+import { enrollToken } from './lib/enroll.js';
+import { createCaClient } from './lib/ca-client.js';
+import { HostLink } from './lib/host.js';
+import { TlsServer } from './lib/tls-server.js';
+import { runCommands } from './lib/cli.js';
+import { createLogger } from './lib/log.js';
+import { loadEnv } from './lib/env.js';
+import topology from './lib/topology.js';
 
 const id = process.argv[2];
 const spec = topology.servers[id];
@@ -57,7 +57,7 @@ async function main() {
         id,
         keys,
         certPem,
-        downloadsDir: path.join(__dirname, 'downloads', id),
+        downloadsDir: path.join(import.meta.dirname, 'downloads', id),
         log,
     });
     transport.on('broadcast', (packet) => broadcast.receive(packet, { ca, rootPem, log }));
