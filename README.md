@@ -35,6 +35,7 @@ mallory - зловмисний сервер: CA не видає йому сер�
 | `server.ts` | TLS-сервер з командним рядком |
 | `client.ts` | TLS-клієнт з командним рядком |
 | `router.ts` | Маршрутизатор мережі з командним рядком |
+| `routers.ts` | Запуск кількох маршрутизаторів одним терміналом (`npm run routers`) |
 | `demo.ts` | Запускає всі застосунки окремими процесами та проводить демонстраційний сценарій |
 | `lib/pki.ts` | Ключі RSA, CSR, видача та перевірка сертифікатів X.509 |
 | `lib/tls-client.ts` | Клієнтська частина рукостискання |
@@ -72,7 +73,9 @@ openssl rand -hex 32      # отримане значення вписати в 
 ```bash
 npm run build             # один раз після змін у коді
 node dist/ca.js
-node dist/router.js A     # і так далі для B, C, D, E, F, G
+node dist/router.js A     # один маршрутизатор з командним рядком (routes, down, tamper)
+npm run routers           # усі маршрутизатори в одному терміналі
+npm run routers -- C D F G    # лише вказані
 node dist/server.js server1
 node dist/server.js server2
 node dist/server.js mallory   # зловмисний сервер, секрету не знає

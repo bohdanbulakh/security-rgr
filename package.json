@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "ca": "node dist/ca.js",
     "router": "node dist/router.js",
+    "routers": "node dist/routers.js",
     "server": "node dist/server.js",
     "client": "node dist/client.js",
     "demo": "tsc && node dist/demo.js"
