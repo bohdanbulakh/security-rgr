@@ -49,7 +49,7 @@ mallory - зловмисний сервер: CA не видає йому сер�
 
 ## Запуск
 
-Потрібен Node.js 20.11 або новіший. Код написано у вигляді модулів ES (`import` / `export`, `"type": "module"` у `package.json`).
+Потрібен Node.js 22 або новіший. Код написано у вигляді модулів ES (`import` / `export`, `"type": "module"` у `package.json`).
 
 ```bash
 npm install
