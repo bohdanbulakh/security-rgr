@@ -1,318 +1,430 @@
 
-=============== Крок 1. Запуск центру сертифікації та вузлів ===============
-links: A-B, A-C, B-D, C-D, D-E, E-F, F-M; MTU 128 B, 8192 B/s per link
-20:54:32.366 [CA] start listening on http://127.0.0.1:4000, root "RGR Root CA" serial 7235519f3f83d7da...
-20:54:32.368 [CA] start registered nodes: A, B, C, D, E, F
-20:54:32.593 [CA] issue certificate for D: serial 0e04234af507a9a9..., valid until 2027-01-05
-20:54:32.595 [D] pki   certificate issued: CN=D, issuer "RGR Root CA", serial 0e04234af507...
-20:54:32.604 [D] link  listening on 127.0.0.1:5004, neighbors: B, C, E
-20:54:32.606 [M] pki   rogue node: CA will not issue a certificate, using a self-signed one
-20:54:32.619 [M] link  listening on 127.0.0.1:5099, neighbors: F
-20:54:32.633 [CA] issue certificate for E: serial 281c9837446635e6..., valid until 2027-01-05
-20:54:32.635 [E] pki   certificate issued: CN=E, issuer "RGR Root CA", serial 281c98374466...
-20:54:32.645 [E] link  listening on 127.0.0.1:5005, neighbors: D, F
-20:54:32.665 [CA] issue certificate for F: serial 16be6777233bc314..., valid until 2027-01-05
-20:54:32.666 [F] pki   certificate issued: CN=F, issuer "RGR Root CA", serial 16be6777233b...
-20:54:32.675 [F] link  listening on 127.0.0.1:5006, neighbors: E, M
-20:54:32.676 [F] link  link up: F <-> M (MTU 128 B, 8192 B/s)
-20:54:32.676 [M] link  link up: M <-> F (MTU 128 B, 8192 B/s)
-20:54:32.685 [CA] issue certificate for B: serial 06a3d833bfa49305..., valid until 2027-01-05
-20:54:32.686 [B] pki   certificate issued: CN=B, issuer "RGR Root CA", serial 06a3d833bfa4...
-20:54:32.693 [B] link  listening on 127.0.0.1:5002, neighbors: A, D
-20:54:32.694 [B] link  link up: B <-> D (MTU 128 B, 8192 B/s)
-20:54:32.694 [D] link  link up: D <-> B (MTU 128 B, 8192 B/s)
-20:54:32.697 [M] route routes updated: 1/6 nodes reachable
-20:54:32.697 [F] route routes updated: 1/6 nodes reachable
-20:54:32.709 [CA] issue certificate for A: serial 5caf2cb763baa352..., valid until 2027-01-05
-20:54:32.711 [A] pki   certificate issued: CN=A, issuer "RGR Root CA", serial 5caf2cb763ba...
-20:54:32.715 [B] route routes updated: 1/6 nodes reachable
-20:54:32.715 [D] route routes updated: 1/6 nodes reachable
-20:54:32.718 [A] link  listening on 127.0.0.1:5001, neighbors: B, C
-20:54:32.718 [B] link  link up: B <-> A (MTU 128 B, 8192 B/s)
-20:54:32.719 [A] link  link up: A <-> B (MTU 128 B, 8192 B/s)
-20:54:32.741 [B] route routes updated: 2/6 nodes reachable
-20:54:32.752 [D] route routes updated: 2/6 nodes reachable
-20:54:32.754 [A] route routes updated: 2/6 nodes reachable
-20:54:32.786 [CA] issue certificate for C: serial 51f4245ce0d1550a..., valid until 2027-01-05
-20:54:32.788 [C] pki   certificate issued: CN=C, issuer "RGR Root CA", serial 51f4245ce0d1...
-20:54:32.794 [C] link  listening on 127.0.0.1:5003, neighbors: A, D
-20:54:32.795 [D] link  link up: D <-> C (MTU 128 B, 8192 B/s)
-20:54:32.795 [C] link  link up: C <-> D (MTU 128 B, 8192 B/s)
-20:54:32.817 [D] route routes updated: 3/6 nodes reachable
-20:54:32.820 [B] route routes updated: 3/6 nodes reachable
-20:54:32.821 [A] route routes updated: 3/6 nodes reachable
-20:54:32.842 [C] route routes updated: 3/6 nodes reachable
-20:54:32.909 [D] link  link up: D <-> E (MTU 128 B, 8192 B/s)
-20:54:32.910 [E] link  link up: E <-> D (MTU 128 B, 8192 B/s)
-20:54:32.931 [D] route routes updated: 4/6 nodes reachable
-20:54:32.935 [B] route routes updated: 4/6 nodes reachable
-20:54:32.935 [C] route routes updated: 4/6 nodes reachable
-20:54:32.936 [A] route routes updated: 4/6 nodes reachable
-20:54:32.947 [E] link  link up: E <-> F (MTU 128 B, 8192 B/s)
-20:54:32.947 [F] link  link up: F <-> E (MTU 128 B, 8192 B/s)
-20:54:32.966 [E] route routes updated: 4/6 nodes reachable
-20:54:32.981 [E] route routes updated: 6/6 nodes reachable
-20:54:32.986 [D] route routes updated: 6/6 nodes reachable
-20:54:32.986 [B] route routes updated: 6/6 nodes reachable
-20:54:32.987 [C] route routes updated: 6/6 nodes reachable
-20:54:32.987 [A] route routes updated: 6/6 nodes reachable
-20:54:33.004 [F] route routes updated: 2/6 nodes reachable
-20:54:33.010 [M] route routes updated: 2/6 nodes reachable
-20:54:33.021 [A] link  link up: A <-> C (MTU 128 B, 8192 B/s)
-20:54:33.021 [C] link  link up: C <-> A (MTU 128 B, 8192 B/s)
-20:54:33.022 [B] route routes updated: 6/6 nodes reachable
-20:54:33.022 [A] route routes updated: 6/6 nodes reachable
-20:54:33.022 [C] route routes updated: 6/6 nodes reachable
-20:54:33.029 [F] route routes updated: 6/6 nodes reachable
-20:54:33.035 [M] route routes updated: 6/6 nodes reachable
+=============== Крок 1. Запуск центру сертифікації, маршрутизаторів, серверів і клієнтів ===============
+routers: A, B, C, D, E, F, G; links: A-B, A-C, B-D, C-D, D-E, E-F, F-G; MTU 128 B, 8192 B/s per link
+servers: server1@F, server2@C, mallory@G; clients: client1@A, client2@E
+12:51:25.009 [CA] start listening on http://127.0.0.1:4000, root "RGR Root CA" serial 34f3677d6c0f7f97...
+12:51:25.010 [CA] start registered servers: server1, server2
+12:51:25.057 [D] link  listening on 127.0.0.1:5004, neighbors: B, C, E
+12:51:25.058 [C] link  listening on 127.0.0.1:5003, neighbors: A, D
+12:51:25.060 [D] link  link up: D <-> C (MTU 128 B, 8192 B/s)
+12:51:25.060 [C] link  link up: C <-> D (MTU 128 B, 8192 B/s)
+12:51:25.061 [G] link  listening on 127.0.0.1:5007, neighbors: F
+12:51:25.062 [F] link  listening on 127.0.0.1:5006, neighbors: E, G
+12:51:25.064 [F] link  link up: F <-> G (MTU 128 B, 8192 B/s)
+12:51:25.064 [G] link  link up: G <-> F (MTU 128 B, 8192 B/s)
+12:51:25.067 [A] link  listening on 127.0.0.1:5001, neighbors: B, C
+12:51:25.068 [B] link  listening on 127.0.0.1:5002, neighbors: A, D
+12:51:25.069 [C] link  link up: C <-> A (MTU 128 B, 8192 B/s)
+12:51:25.069 [A] link  link up: A <-> C (MTU 128 B, 8192 B/s)
+12:51:25.070 [B] link  link up: B <-> D (MTU 128 B, 8192 B/s)
+12:51:25.070 [D] link  link up: D <-> B (MTU 128 B, 8192 B/s)
+12:51:25.076 [E] link  listening on 127.0.0.1:5005, neighbors: D, F
+12:51:25.077 [F] link  link up: F <-> E (MTU 128 B, 8192 B/s)
+12:51:25.078 [E] link  link up: E <-> F (MTU 128 B, 8192 B/s)
+12:51:25.082 [C] route routes updated: 1/6 routers reachable
+12:51:25.082 [D] route routes updated: 1/6 routers reachable
+12:51:25.086 [G] route routes updated: 1/6 routers reachable
+12:51:25.086 [F] route routes updated: 1/6 routers reachable
+12:51:25.091 [D] route routes updated: 2/6 routers reachable
+12:51:25.092 [C] route routes updated: 2/6 routers reachable
+12:51:25.100 [F] route routes updated: 2/6 routers reachable
+12:51:25.104 [A] route routes updated: 1/6 routers reachable
+12:51:25.105 [B] route routes updated: 1/6 routers reachable
+12:51:25.113 [E] route routes updated: 1/6 routers reachable
+12:51:25.118 [A] route routes updated: 2/6 routers reachable
+12:51:25.120 [B] route routes updated: 2/6 routers reachable
+12:51:25.123 [D] route routes updated: 3/6 routers reachable
+12:51:25.123 [C] route routes updated: 3/6 routers reachable
+12:51:25.126 [G] route routes updated: 2/6 routers reachable
+12:51:25.128 [E] route routes updated: 2/6 routers reachable
+12:51:25.159 [A] route routes updated: 3/6 routers reachable
+12:51:25.160 [B] route routes updated: 3/6 routers reachable
+12:51:25.361 [D] link  link up: D <-> E (MTU 128 B, 8192 B/s)
+12:51:25.363 [E] link  link up: E <-> D (MTU 128 B, 8192 B/s)
+12:51:25.371 [A] link  link up: A <-> B (MTU 128 B, 8192 B/s)
+12:51:25.371 [B] link  link up: B <-> A (MTU 128 B, 8192 B/s)
+12:51:25.373 [D] route routes updated: 3/6 routers reachable
+12:51:25.389 [C] route routes updated: 3/6 routers reachable
+12:51:25.390 [B] route routes updated: 3/6 routers reachable
+12:51:25.391 [A] route routes updated: 3/6 routers reachable
+12:51:25.413 [D] route routes updated: 6/6 routers reachable
+12:51:25.426 [E] route routes updated: 6/6 routers reachable
+12:51:25.429 [C] route routes updated: 6/6 routers reachable
+12:51:25.430 [B] route routes updated: 6/6 routers reachable
+12:51:25.433 [A] route routes updated: 6/6 routers reachable
+12:51:25.434 [F] route routes updated: 6/6 routers reachable
+12:51:25.435 [G] route routes updated: 6/6 routers reachable
+12:51:25.577 [client2] pki   trusted root certificate loaded from CA
+12:51:25.579 [E] link  client client2 attached
+12:51:25.586 [client1] pki   trusted root certificate loaded from CA
+12:51:25.588 [client2] link  attached to router E as client "client2"
+12:51:25.589 [A] link  client client1 attached
+12:51:25.597 [client1] link  attached to router A as client "client1"
+12:51:25.655 [CA] issue certificate for server1: serial 4b7e45a44234705a..., valid until 2027-01-06
+12:51:25.656 [server1] pki   certificate issued: CN=server1, issuer "RGR Root CA", serial 4b7e45a44234...
+12:51:25.659 [F] link  server server1 attached
+12:51:25.668 [server1] link  attached to router F as server "server1"
+12:51:25.676 [CA] issue certificate for server2: serial 65475bb7e91df4e8..., valid until 2027-01-06
+12:51:25.678 [mallory] pki   rogue server: CA will not issue a certificate, using a self-signed one
+12:51:25.678 [server2] pki   certificate issued: CN=server2, issuer "RGR Root CA", serial 65475bb7e91d...
+12:51:25.682 [G] link  server mallory attached
+12:51:25.683 [C] link  server server2 attached
+12:51:25.691 [mallory] link  attached to router G as server "mallory"
+12:51:25.692 [server2] link  attached to router C as server "server2"
 
-=============== Крок 2. Маршрути вузла A (link-state, найкоротші шляхи) ===============
+=============== Крок 2. Маршрути маршрутизатора A (link-state, найкоротші шляхи) ===============
 >>> A$ routes
-20:54:34.538 [A] cli   routing table of A:
-20:54:34.552 [A] cli     B: next hop B, 1 hop(s), path A -> B
-20:54:34.552 [A] cli     C: next hop C, 1 hop(s), path A -> C
-20:54:34.552 [A] cli     D: next hop B, 2 hop(s), path A -> B -> D
-20:54:34.552 [A] cli     E: next hop B, 3 hop(s), path A -> B -> D -> E
-20:54:34.552 [A] cli     F: next hop B, 4 hop(s), path A -> B -> D -> E -> F
-20:54:34.552 [A] cli     M: next hop B, 5 hop(s), path A -> B -> D -> E -> F -> M
+12:51:27.196 [A] cli   routing table of A:
+12:51:27.209 [A] cli     B: next hop B, 1 hop(s), path A -> B
+12:51:27.209 [A] cli     C: next hop C, 1 hop(s), path A -> C
+12:51:27.209 [A] cli     D: next hop B, 2 hop(s), path A -> B -> D
+12:51:27.209 [A] cli     E: next hop B, 3 hop(s), path A -> B -> D -> E
+12:51:27.209 [A] cli     F: next hop B, 4 hop(s), path A -> B -> D -> E -> F
+12:51:27.209 [A] cli     G: next hop B, 5 hop(s), path A -> B -> D -> E -> F -> G
+12:51:27.209 [A] cli     client1: attached here
+12:51:27.209 [A] cli     client2: behind router E
+12:51:27.209 [A] cli     mallory: behind router G
+12:51:27.209 [A] cli     server1: behind router F
+12:51:27.209 [A] cli     server2: behind router C
 
-=============== Крок 3. TLS-рукостискання A <-> F через проміжні вузли B, D, E ===============
->>> A$ connect F
-20:54:35.040 [A] tls   -> F: ClientHello "привіт" (client random 9c5c6dcdbb57...)
-20:54:35.041 [A] send  tls/client_hello -> F via B: 231 B in 2 frame(s)
-20:54:35.062 [B] fwd   tls/client_hello A -> F: from A to D (2 frames)
-20:54:35.083 [D] fwd   tls/client_hello A -> F: from B to E (2 frames)
-20:54:35.107 [E] fwd   tls/client_hello A -> F: from D to F (2 frames)
-20:54:35.128 [F] tls   <- A: ClientHello (client random 9c5c6dcdbb57...)
-20:54:35.129 [F] tls   -> A: ServerHello "привіт сервера" (server random fe3881b5a6ee...) + X.509 certificate
-20:54:35.129 [F] send  tls/server_hello -> A via E: 1517 B in 13 frame(s)
-20:54:35.374 [E] fwd   tls/server_hello F -> A: from F to D (13 frames)
-20:54:35.615 [D] fwd   tls/server_hello F -> A: from E to B (13 frames)
-20:54:35.859 [B] fwd   tls/server_hello F -> A: from D to A (13 frames)
-20:54:36.106 [A] tls   <- F: ServerHello (server random fe3881b5a6ee...) + certificate
-20:54:36.115 [CA] check certificate CN=F issuer=RGR Root CA for "F": OK
-20:54:36.116 [A] tls   certificate of F is valid: CN=F, issuer "RGR Root CA", serial 16be6777233b..., confirmed by CA server
-20:54:36.118 [A] tls   -> F: ClientKeyExchange (premaster 48 B encrypted with F's public key, RSA-OAEP)
-20:54:36.118 [A] send  tls/key_exchange -> F via B: 464 B in 4 frame(s)
-20:54:36.119 [A] tls   session keys derived from client random + server random + premaster (master secret id a0b671841533de1a)
-20:54:36.120 [A] tls   -> F: Finished "готовий" (encrypted with session key)
-20:54:36.120 [A] send  tls/record:finished#0 -> F via B: 278 B in 3 frame(s)
-20:54:36.179 [B] fwd   tls/key_exchange A -> F: from A to D (4 frames)
-20:54:36.238 [B] fwd   tls/record:finished#0 A -> F: from A to D (3 frames)
-20:54:36.240 [D] fwd   tls/key_exchange A -> F: from B to E (4 frames)
-20:54:36.299 [D] fwd   tls/record:finished#0 A -> F: from B to E (3 frames)
-20:54:36.302 [E] fwd   tls/key_exchange A -> F: from D to F (4 frames)
-20:54:36.361 [E] fwd   tls/record:finished#0 A -> F: from D to F (3 frames)
-20:54:36.366 [F] tls   <- A: ClientKeyExchange, premaster decrypted with own private key
-20:54:36.368 [F] tls   session keys derived from client random + server random + premaster (master secret id a0b671841533de1a)
-20:54:36.423 [F] tls   <- A: Finished "готовий" decrypted, handshake transcript verified
-20:54:36.425 [F] tls   -> A: Finished "готовий" (encrypted with session key)
-20:54:36.425 [F] send  tls/record:finished#0 -> A via E: 278 B in 3 frame(s)
-20:54:36.425 [F] tls   handshake with A complete in 1297 ms: secure channel established (AES-256-GCM, key id a0b671841533de1a)
-20:54:36.465 [E] fwd   tls/record:finished#0 F -> A: from F to D (3 frames)
-20:54:36.507 [D] fwd   tls/record:finished#0 F -> A: from E to B (3 frames)
-20:54:36.547 [B] fwd   tls/record:finished#0 F -> A: from D to A (3 frames)
-20:54:36.591 [A] tls   <- F: Finished "готовий" decrypted, handshake transcript verified
-20:54:36.591 [A] tls   handshake with F complete in 1551 ms: secure channel established (AES-256-GCM, key id a0b671841533de1a)
+=============== Крок 3. TLS-рукостискання client1 (A) <-> server1 (F) через маршрутизатори B, D, E ===============
+>>> client1$ connect server1
+12:51:27.698 [client1] tls   -> server1: ClientHello "привіт" (client random 1dadb8b30f8d...)
+12:51:27.699 [client1] send  tls/client_hello -> server1 via router A: 209 B in 2 frame(s)
+12:51:27.700 [A] fwd   tls/client_hello client1 -> server1: from local host client1 to B (3 frames)
+12:51:27.783 [B] fwd   tls/client_hello client1 -> server1: from A to D (3 frames)
+12:51:27.823 [D] fwd   tls/client_hello client1 -> server1: from B to E (3 frames)
+12:51:27.874 [E] fwd   tls/client_hello client1 -> server1: from D to F (3 frames)
+12:51:27.917 [F] fwd   tls/client_hello client1 -> server1: from E to local host
+12:51:27.921 [server1] tls   <- client1: ClientHello (client random 1dadb8b30f8d...)
+12:51:27.921 [server1] tls   -> client1: ServerHello "привіт сервера" (server random 2ea1f4c45109...) + X.509 certificate
+12:51:27.923 [server1] send  tls/server_hello -> client1 via router F: 1511 B in 13 frame(s)
+12:51:27.937 [F] fwd   tls/server_hello server1 -> client1: from local host server1 to E (13 frames)
+12:51:28.181 [E] fwd   tls/server_hello server1 -> client1: from F to D (13 frames)
+12:51:28.425 [D] fwd   tls/server_hello server1 -> client1: from E to B (13 frames)
+12:51:28.668 [B] fwd   tls/server_hello server1 -> client1: from D to A (13 frames)
+12:51:28.915 [A] fwd   tls/server_hello server1 -> client1: from B to local host
+12:51:28.932 [client1] tls   <- server1: ServerHello (server random 2ea1f4c45109...) + certificate
+12:51:28.944 [CA] check certificate CN=server1 issuer=RGR Root CA for "server1": OK
+12:51:28.945 [client1] tls   certificate of server1 is valid: CN=server1, issuer "RGR Root CA", serial 4b7e45a44234..., confirmed by CA server
+12:51:28.946 [client1] tls   -> server1: ClientKeyExchange (premaster 48 B encrypted with server1's public key, RSA-OAEP)
+12:51:28.947 [client1] send  tls/key_exchange -> server1 via router A: 442 B in 4 frame(s)
+12:51:28.948 [client1] tls   session keys derived from client random + server random + premaster (master secret id b016297ee516d062)
+12:51:28.949 [client1] tls   -> server1: Finished "готовий" (encrypted with session key)
+12:51:28.949 [client1] send  tls/record:finished#0 -> server1 via router A: 256 B in 3 frame(s)
+12:51:28.953 [A] fwd   tls/key_exchange client1 -> server1: from local host client1 to B (4 frames)
+12:51:28.956 [A] fwd   tls/record:finished#0 client1 -> server1: from local host client1 to B (3 frames)
+12:51:29.013 [B] fwd   tls/key_exchange client1 -> server1: from A to D (4 frames)
+12:51:29.075 [B] fwd   tls/record:finished#0 client1 -> server1: from A to D (3 frames)
+12:51:29.076 [D] fwd   tls/key_exchange client1 -> server1: from B to E (4 frames)
+12:51:29.137 [D] fwd   tls/record:finished#0 client1 -> server1: from B to E (3 frames)
+12:51:29.137 [E] fwd   tls/key_exchange client1 -> server1: from D to F (4 frames)
+12:51:29.198 [E] fwd   tls/record:finished#0 client1 -> server1: from D to F (3 frames)
+12:51:29.199 [F] fwd   tls/key_exchange client1 -> server1: from E to local host
+12:51:29.208 [server1] tls   <- client1: ClientKeyExchange, premaster decrypted with own private key
+12:51:29.210 [server1] tls   session keys derived from client random + server random + premaster (master secret id b016297ee516d062)
+12:51:29.260 [F] fwd   tls/record:finished#0 client1 -> server1: from E to local host
+12:51:29.265 [server1] tls   <- client1: Finished "готовий" decrypted, handshake transcript verified
+12:51:29.266 [server1] tls   -> client1: Finished "готовий" (encrypted with session key)
+12:51:29.267 [server1] send  tls/record:finished#0 -> client1 via router F: 256 B in 3 frame(s)
+12:51:29.267 [server1] tls   handshake with client1 complete in 1346 ms: secure channel established (AES-256-GCM, key id b016297ee516d062)
+12:51:29.268 [F] fwd   tls/record:finished#0 server1 -> client1: from local host server1 to E (3 frames)
+12:51:29.310 [E] fwd   tls/record:finished#0 server1 -> client1: from F to D (3 frames)
+12:51:29.350 [D] fwd   tls/record:finished#0 server1 -> client1: from E to B (3 frames)
+12:51:29.391 [B] fwd   tls/record:finished#0 server1 -> client1: from D to A (3 frames)
+12:51:29.433 [A] fwd   tls/record:finished#0 server1 -> client1: from B to local host
+12:51:29.438 [client1] tls   <- server1: Finished "готовий" decrypted, handshake transcript verified
+12:51:29.439 [client1] tls   handshake with server1 complete in 1741 ms: secure channel established (AES-256-GCM, key id b016297ee516d062)
 
 =============== Крок 4. Обмін повідомленнями чату по захищеному каналу ===============
->>> A$ send F Привіт, F! Це захищене повідомлення від A
-20:54:36.894 [A] chat  -> F: "Привіт, F! Це захищене повідомлення від A" (record #1, 83 B ciphertext)
-20:54:36.895 [A] send  tls/record:chat#1 -> F via B: 274 B in 3 frame(s)
-20:54:36.936 [B] fwd   tls/record:chat#1 A -> F: from A to D (3 frames)
-20:54:36.976 [D] fwd   tls/record:chat#1 A -> F: from B to E (3 frames)
-20:54:37.018 [E] fwd   tls/record:chat#1 A -> F: from D to F (3 frames)
-20:54:37.059 [F] chat  A: "Привіт, F! Це захищене повідомлення від A" (record #1, decrypted and authenticated)
->>> F$ send A Привіт, A! Отримав, відповідаю тим самим каналом
-20:54:37.063 [F] chat  -> A: "Привіт, A! Отримав, відповідаю тим самим каналом" (record #1, 97 B ciphertext)
-20:54:37.063 [F] send  tls/record:chat#1 -> A via E: 294 B in 3 frame(s)
-20:54:37.104 [E] fwd   tls/record:chat#1 F -> A: from F to D (3 frames)
-20:54:37.147 [D] fwd   tls/record:chat#1 F -> A: from E to B (3 frames)
-20:54:37.187 [B] fwd   tls/record:chat#1 F -> A: from D to A (3 frames)
-20:54:37.229 [A] chat  F: "Привіт, A! Отримав, відповідаю тим самим каналом" (record #1, decrypted and authenticated)
+>>> client1$ send server1 Привіт, server1! Це захищене повідомлення від client1
+12:51:29.742 [client1] chat  -> server1: "Привіт, server1! Це захищене повідомлення від client1" (record #1, 95 B ciphertext)
+12:51:29.742 [client1] send  tls/record:chat#1 -> server1 via router A: 268 B in 3 frame(s)
+12:51:29.745 [A] fwd   tls/record:chat#1 client1 -> server1: from local host client1 to B (3 frames)
+12:51:29.786 [B] fwd   tls/record:chat#1 client1 -> server1: from A to D (3 frames)
+12:51:29.828 [D] fwd   tls/record:chat#1 client1 -> server1: from B to E (3 frames)
+12:51:29.869 [E] fwd   tls/record:chat#1 client1 -> server1: from D to F (3 frames)
+12:51:29.911 [F] fwd   tls/record:chat#1 client1 -> server1: from E to local host
+12:51:29.913 [server1] chat  client1: "Привіт, server1! Це захищене повідомлення від client1" (record #1, decrypted and authenticated)
+>>> server1$ send client1 Привіт, client1! Отримав, відповідаю тим самим каналом
+12:51:29.916 [server1] chat  -> client1: "Привіт, client1! Отримав, відповідаю тим самим каналом" (record #1, 103 B ciphertext)
+12:51:29.916 [server1] send  tls/record:chat#1 -> client1 via router F: 280 B in 3 frame(s)
+12:51:29.918 [F] fwd   tls/record:chat#1 server1 -> client1: from local host server1 to E (3 frames)
+12:51:29.960 [E] fwd   tls/record:chat#1 server1 -> client1: from F to D (3 frames)
+12:51:30.002 [D] fwd   tls/record:chat#1 server1 -> client1: from E to B (3 frames)
+12:51:30.043 [B] fwd   tls/record:chat#1 server1 -> client1: from D to A (3 frames)
+12:51:30.085 [A] fwd   tls/record:chat#1 server1 -> client1: from B to local host
+12:51:30.089 [client1] chat  server1: "Привіт, client1! Отримав, відповідаю тим самим каналом" (record #1, decrypted and authenticated)
 
 =============== Крок 5. Передача текстового файлу по захищеному каналу ===============
->>> A$ file F samples/secret.txt
-20:54:37.531 [A] file  -> F: "secret.txt" 2453 B in 3 encrypted record(s), SHA-256 10e2d5fc92ef795e...
-20:54:37.532 [A] send  tls/record:file#2 -> F via B: 2174 B in 19 frame(s)
-20:54:37.533 [A] send  tls/record:file#3 -> F via B: 2174 B in 19 frame(s)
-20:54:37.533 [A] send  tls/record:file#4 -> F via B: 1070 B in 9 frame(s)
-20:54:37.898 [B] fwd   tls/record:file#2 A -> F: from A to D (19 frames)
-20:54:38.265 [D] fwd   tls/record:file#2 A -> F: from B to E (19 frames)
-20:54:38.271 [B] fwd   tls/record:file#3 A -> F: from A to D (19 frames)
-20:54:38.440 [B] fwd   tls/record:file#4 A -> F: from A to D (9 frames)
-20:54:38.632 [E] fwd   tls/record:file#2 A -> F: from D to F (19 frames)
-20:54:38.637 [D] fwd   tls/record:file#3 A -> F: from B to E (19 frames)
-20:54:38.807 [D] fwd   tls/record:file#4 A -> F: from B to E (9 frames)
-20:54:39.008 [E] fwd   tls/record:file#3 A -> F: from D to F (19 frames)
-20:54:39.177 [E] fwd   tls/record:file#4 A -> F: from D to F (9 frames)
-20:54:39.546 [F] file  <- A: "secret.txt" 2453 B saved to downloads/F/secret.txt, SHA-256 10e2d5fc92ef795e... OK
+>>> client1$ file server1 samples/secret.txt
+12:51:30.394 [client1] file  -> server1: "secret.txt" 2453 B in 3 encrypted record(s), SHA-256 10e2d5fc92ef795e...
+12:51:30.395 [client1] send  tls/record:file#2 -> server1 via router A: 2152 B in 18 frame(s)
+12:51:30.396 [client1] send  tls/record:file#3 -> server1 via router A: 2152 B in 18 frame(s)
+12:51:30.396 [client1] send  tls/record:file#4 -> server1 via router A: 1048 B in 9 frame(s)
+12:51:30.415 [A] fwd   tls/record:file#2 client1 -> server1: from local host client1 to B (19 frames)
+12:51:30.435 [A] fwd   tls/record:file#3 client1 -> server1: from local host client1 to B (19 frames)
+12:51:30.445 [A] fwd   tls/record:file#4 client1 -> server1: from local host client1 to B (10 frames)
+12:51:30.781 [B] fwd   tls/record:file#2 client1 -> server1: from A to D (19 frames)
+12:51:31.149 [D] fwd   tls/record:file#2 client1 -> server1: from B to E (19 frames)
+12:51:31.157 [B] fwd   tls/record:file#3 client1 -> server1: from A to D (19 frames)
+12:51:31.349 [B] fwd   tls/record:file#4 client1 -> server1: from A to D (10 frames)
+12:51:31.517 [E] fwd   tls/record:file#2 client1 -> server1: from D to F (19 frames)
+12:51:31.523 [D] fwd   tls/record:file#3 client1 -> server1: from B to E (19 frames)
+12:51:31.715 [D] fwd   tls/record:file#4 client1 -> server1: from B to E (10 frames)
+12:51:31.886 [F] fwd   tls/record:file#2 client1 -> server1: from E to local host
+12:51:31.893 [E] fwd   tls/record:file#3 client1 -> server1: from D to F (19 frames)
+12:51:32.085 [E] fwd   tls/record:file#4 client1 -> server1: from D to F (10 frames)
+12:51:32.259 [F] fwd   tls/record:file#3 client1 -> server1: from E to local host
+12:51:32.451 [F] fwd   tls/record:file#4 client1 -> server1: from E to local host
+12:51:32.464 [server1] file  <- client1: "secret.txt" 2453 B saved to downloads/server1/secret.txt, SHA-256 10e2d5fc92ef795e... OK
 
-=============== Крок 6. Бродкаст від C з урахуванням топології ===============
->>> C$ bcast Загальне повідомлення для всіх вузлів мережі
-20:54:39.855 [C] bcast C:4bbe78ca originated here, forwarded to [A, D]
-20:54:39.855 [C] bcast broadcast C:4bbe78ca "Загальне повідомлення для всіх вузлів мережі" signed with own private key (RSA-PSS)
-20:54:39.939 [A] bcast C:4bbe78ca from C, forwarded to [B]
-20:54:39.940 [D] bcast C:4bbe78ca from C, forwarded to [E]
-20:54:39.942 [A] bcast message from C after 1 hop(s): "Загальне повідомлення для всіх вузлів мережі" (signature valid)
-20:54:39.944 [D] bcast message from C after 1 hop(s): "Загальне повідомлення для всіх вузлів мережі" (signature valid)
-20:54:40.022 [B] bcast C:4bbe78ca from A, leaf, not forwarded
-20:54:40.022 [E] bcast C:4bbe78ca from D, forwarded to [F]
-20:54:40.027 [B] bcast message from C after 2 hop(s): "Загальне повідомлення для всіх вузлів мережі" (signature valid)
-20:54:40.028 [E] bcast message from C after 2 hop(s): "Загальне повідомлення для всіх вузлів мережі" (signature valid)
-20:54:40.107 [F] bcast C:4bbe78ca from E, forwarded to [M]
-20:54:40.112 [F] bcast message from C after 3 hop(s): "Загальне повідомлення для всіх вузлів мережі" (signature valid)
-20:54:40.190 [M] bcast C:4bbe78ca from F, leaf, not forwarded
-20:54:40.196 [M] bcast message from C after 4 hop(s): "Загальне повідомлення для всіх вузлів мережі" (signature valid)
+=============== Крок 6. Інша пара: client2 (E) <-> server2 (C) ===============
+>>> client2$ send server2 Привіт, server2! Пише client2 з іншого кінця мережі
+12:51:32.768 [client2] tls   -> server2: ClientHello "привіт" (client random 6c253f904db9...)
+12:51:32.769 [client2] send  tls/client_hello -> server2 via router E: 209 B in 2 frame(s)
+12:51:32.771 [E] fwd   tls/client_hello client2 -> server2: from local host client2 to D (3 frames)
+12:51:32.812 [D] fwd   tls/client_hello client2 -> server2: from E to C (3 frames)
+12:51:32.854 [C] fwd   tls/client_hello client2 -> server2: from D to local host
+12:51:32.859 [server2] tls   <- client2: ClientHello (client random 6c253f904db9...)
+12:51:32.859 [server2] tls   -> client2: ServerHello "привіт сервера" (server random 929de98e6971...) + X.509 certificate
+12:51:32.860 [server2] send  tls/server_hello -> client2 via router C: 1511 B in 13 frame(s)
+12:51:32.874 [C] fwd   tls/server_hello server2 -> client2: from local host server2 to D (13 frames)
+12:51:33.119 [D] fwd   tls/server_hello server2 -> client2: from C to E (13 frames)
+12:51:33.363 [E] fwd   tls/server_hello server2 -> client2: from D to local host
+12:51:33.378 [client2] tls   <- server2: ServerHello (server random 929de98e6971...) + certificate
+12:51:33.386 [CA] check certificate CN=server2 issuer=RGR Root CA for "server2": OK
+12:51:33.388 [client2] tls   certificate of server2 is valid: CN=server2, issuer "RGR Root CA", serial 65475bb7e91d..., confirmed by CA server
+12:51:33.389 [client2] tls   -> server2: ClientKeyExchange (premaster 48 B encrypted with server2's public key, RSA-OAEP)
+12:51:33.390 [client2] send  tls/key_exchange -> server2 via router E: 442 B in 4 frame(s)
+12:51:33.391 [client2] tls   session keys derived from client random + server random + premaster (master secret id 7220cb865f932f70)
+12:51:33.392 [client2] tls   -> server2: Finished "готовий" (encrypted with session key)
+12:51:33.392 [client2] send  tls/record:finished#0 -> server2 via router E: 256 B in 3 frame(s)
+12:51:33.395 [E] fwd   tls/key_exchange client2 -> server2: from local host client2 to D (4 frames)
+12:51:33.399 [E] fwd   tls/record:finished#0 client2 -> server2: from local host client2 to D (3 frames)
+12:51:33.456 [D] fwd   tls/key_exchange client2 -> server2: from E to C (4 frames)
+12:51:33.518 [D] fwd   tls/record:finished#0 client2 -> server2: from E to C (3 frames)
+12:51:33.518 [C] fwd   tls/key_exchange client2 -> server2: from D to local host
+12:51:33.525 [server2] tls   <- client2: ClientKeyExchange, premaster decrypted with own private key
+12:51:33.527 [server2] tls   session keys derived from client random + server random + premaster (master secret id 7220cb865f932f70)
+12:51:33.578 [C] fwd   tls/record:finished#0 client2 -> server2: from D to local host
+12:51:33.583 [server2] tls   <- client2: Finished "готовий" decrypted, handshake transcript verified
+12:51:33.584 [server2] tls   -> client2: Finished "готовий" (encrypted with session key)
+12:51:33.585 [server2] send  tls/record:finished#0 -> client2 via router C: 256 B in 3 frame(s)
+12:51:33.585 [server2] tls   handshake with client2 complete in 727 ms: secure channel established (AES-256-GCM, key id 7220cb865f932f70)
+12:51:33.586 [C] fwd   tls/record:finished#0 server2 -> client2: from local host server2 to D (3 frames)
+12:51:33.627 [D] fwd   tls/record:finished#0 server2 -> client2: from C to E (3 frames)
+12:51:33.668 [E] fwd   tls/record:finished#0 server2 -> client2: from D to local host
+12:51:33.672 [client2] tls   <- server2: Finished "готовий" decrypted, handshake transcript verified
+12:51:33.673 [client2] tls   handshake with server2 complete in 905 ms: secure channel established (AES-256-GCM, key id 7220cb865f932f70)
+12:51:33.673 [client2] chat  -> server2: "Привіт, server2! Пише client2 з іншого кінця мережі" (record #1, 90 B ciphertext)
+12:51:33.674 [client2] send  tls/record:chat#1 -> server2 via router E: 260 B in 3 frame(s)
+12:51:33.676 [E] fwd   tls/record:chat#1 client2 -> server2: from local host client2 to D (3 frames)
+12:51:33.717 [D] fwd   tls/record:chat#1 client2 -> server2: from E to C (3 frames)
+12:51:33.756 [C] fwd   tls/record:chat#1 client2 -> server2: from D to local host
+12:51:33.759 [server2] chat  client2: "Привіт, server2! Пише client2 з іншого кінця мережі" (record #1, decrypted and authenticated)
 
-=============== Крок 7. Обрив каналу B-D: перебудова маршрутів ===============
+=============== Крок 7. Бродкаст від server2 з урахуванням топології ===============
+>>> server2$ bcast Загальне повідомлення для всіх вузлів мережі
+12:51:34.065 [server2] bcast broadcast server2:0c17174a "Загальне повідомлення для всіх вузлів мережі" signed with own private key (RSA-PSS)
+12:51:34.071 [C] bcast server2:0c17174a from local host server2, forwarded to [A, D]
+12:51:34.154 [D] bcast server2:0c17174a from C, forwarded to [E]
+12:51:34.154 [A] bcast server2:0c17174a from C, forwarded to [B], delivered to client1
+12:51:34.165 [client1] bcast message from server2 (router C, 1 hop(s)): "Загальне повідомлення для всіх вузлів мережі" (signature valid)
+12:51:34.236 [E] bcast server2:0c17174a from D, forwarded to [F], delivered to client2
+12:51:34.236 [B] bcast server2:0c17174a from A, leaf, not forwarded
+12:51:34.245 [client2] bcast message from server2 (router C, 2 hop(s)): "Загальне повідомлення для всіх вузлів мережі" (signature valid)
+12:51:34.318 [F] bcast server2:0c17174a from E, forwarded to [G], delivered to server1
+12:51:34.330 [server1] bcast message from server2 (router C, 3 hop(s)): "Загальне повідомлення для всіх вузлів мережі" (signature valid)
+12:51:34.401 [G] bcast server2:0c17174a from F, leaf, not forwarded, delivered to mallory
+12:51:34.412 [mallory] bcast message from server2 (router C, 4 hop(s)): "Загальне повідомлення для всіх вузлів мережі" (signature valid)
+
+=============== Крок 8. Обрив каналу B-D: перебудова маршрутів ===============
 >>> B$ down D
-20:54:40.500 [B] cli   link B <-> D is going down
-20:54:40.501 [D] link  link down: D <-> B
-20:54:40.502 [D] route routes updated: 6/6 nodes reachable
-20:54:40.502 [B] link  link down: B <-> D
-20:54:40.502 [B] route routes updated: 6/6 nodes reachable
-20:54:40.503 [A] route routes updated: 6/6 nodes reachable
+12:51:34.715 [B] cli   link B <-> D is going down
+12:51:34.718 [B] link  link down: B <-> D
+12:51:34.718 [D] link  link down: D <-> B
+12:51:34.719 [D] route routes updated: 6/6 routers reachable
+12:51:34.719 [B] route routes updated: 6/6 routers reachable
+12:51:34.719 [A] route routes updated: 6/6 routers reachable
 >>> A$ routes
-20:54:42.005 [A] cli   routing table of A:
-20:54:42.005 [A] cli     B: next hop B, 1 hop(s), path A -> B
-20:54:42.006 [A] cli     C: next hop C, 1 hop(s), path A -> C
-20:54:42.006 [A] cli     D: next hop C, 2 hop(s), path A -> C -> D
-20:54:42.006 [A] cli     E: next hop C, 3 hop(s), path A -> C -> D -> E
-20:54:42.006 [A] cli     F: next hop C, 4 hop(s), path A -> C -> D -> E -> F
-20:54:42.006 [A] cli     M: next hop C, 5 hop(s), path A -> C -> D -> E -> F -> M
->>> A$ send F Канал B-D впав, а сеанс працює далі через C
-20:54:42.307 [A] chat  -> F: "Канал B-D впав, а сеанс працює далі через C" (record #5, 84 B ciphertext)
-20:54:42.308 [A] send  tls/record:chat#5 -> F via C: 274 B in 3 frame(s)
-20:54:42.350 [C] fwd   tls/record:chat#5 A -> F: from A to D (3 frames)
-20:54:42.390 [D] fwd   tls/record:chat#5 A -> F: from C to E (3 frames)
-20:54:42.432 [E] fwd   tls/record:chat#5 A -> F: from D to F (3 frames)
-20:54:42.473 [F] chat  A: "Канал B-D впав, а сеанс працює далі через C" (record #5, decrypted and authenticated)
+12:51:36.222 [A] cli   routing table of A:
+12:51:36.222 [A] cli     B: next hop B, 1 hop(s), path A -> B
+12:51:36.222 [A] cli     C: next hop C, 1 hop(s), path A -> C
+12:51:36.222 [A] cli     D: next hop C, 2 hop(s), path A -> C -> D
+12:51:36.222 [A] cli     E: next hop C, 3 hop(s), path A -> C -> D -> E
+12:51:36.222 [A] cli     F: next hop C, 4 hop(s), path A -> C -> D -> E -> F
+12:51:36.223 [A] cli     G: next hop C, 5 hop(s), path A -> C -> D -> E -> F -> G
+12:51:36.223 [A] cli     client1: attached here
+12:51:36.223 [A] cli     client2: behind router E
+12:51:36.223 [A] cli     mallory: behind router G
+12:51:36.223 [A] cli     server1: behind router F
+12:51:36.223 [A] cli     server2: behind router C
+>>> client1$ send server1 Канал B-D впав, а сеанс працює далі через C
+12:51:36.523 [client1] chat  -> server1: "Канал B-D впав, а сеанс працює далі через C" (record #5, 84 B ciphertext)
+12:51:36.524 [client1] send  tls/record:chat#5 -> server1 via router A: 252 B in 3 frame(s)
+12:51:36.527 [A] fwd   tls/record:chat#5 client1 -> server1: from local host client1 to C (3 frames)
+12:51:36.567 [C] fwd   tls/record:chat#5 client1 -> server1: from A to D (3 frames)
+12:51:36.609 [D] fwd   tls/record:chat#5 client1 -> server1: from C to E (3 frames)
+12:51:36.650 [E] fwd   tls/record:chat#5 client1 -> server1: from D to F (3 frames)
+12:51:36.690 [F] fwd   tls/record:chat#5 client1 -> server1: from E to local host
+12:51:36.694 [server1] chat  client1: "Канал B-D впав, а сеанс працює далі через C" (record #5, decrypted and authenticated)
 
-=============== Крок 8. Атака: проміжний вузол E змінює зашифрований запис ===============
+=============== Крок 9. Атака: маршрутизатор E змінює зашифрований запис ===============
 >>> E$ tamper on
->>> A$ send F Це повідомлення буде змінене по дорозі
-20:54:42.776 [A] chat  -> F: "Це повідомлення буде змінене по дорозі" (record #6, 82 B ciphertext)
-20:54:42.776 [A] send  tls/record:chat#6 -> F via C: 274 B in 3 frame(s)
-20:54:42.776 [E] cli   tampering with forwarded records: ON
-20:54:42.818 [C] fwd   tls/record:chat#6 A -> F: from A to D (3 frames)
-20:54:42.859 [D] fwd   tls/record:chat#6 A -> F: from C to E (3 frames)
-20:54:42.899 [E] evil  tampered with tls/record:chat#6 A -> F (flipped 1 bit of ciphertext)
-20:54:42.900 [E] fwd   tls/record:chat#6 A -> F: from D to F (3 frames)
-20:54:42.941 [F] tls   record #6 (chat) from A REJECTED: Unsupported state or unable to authenticate data
-20:54:42.941 [F] tls   handshake/session with A ABORTED: bad_record_mac
-20:54:42.941 [F] send  tls/alert -> A via E: 124 B in 2 frame(s)
-20:54:42.963 [E] fwd   tls/alert F -> A: from F to D (2 frames)
-20:54:42.983 [D] fwd   tls/alert F -> A: from E to C (2 frames)
-20:54:43.004 [C] fwd   tls/alert F -> A: from D to A (2 frames)
-20:54:43.026 [A] tls   <- F: alert "bad_record_mac"
+>>> client1$ send server1 Це повідомлення буде змінене по дорозі
+12:51:36.996 [client1] chat  -> server1: "Це повідомлення буде змінене по дорозі" (record #6, 82 B ciphertext)
+12:51:36.996 [E] cli   tampering with forwarded records: ON
+12:51:36.996 [client1] send  tls/record:chat#6 -> server1 via router A: 252 B in 3 frame(s)
+12:51:36.999 [A] fwd   tls/record:chat#6 client1 -> server1: from local host client1 to C (3 frames)
+12:51:37.039 [C] fwd   tls/record:chat#6 client1 -> server1: from A to D (3 frames)
+12:51:37.080 [D] fwd   tls/record:chat#6 client1 -> server1: from C to E (3 frames)
+12:51:37.121 [E] evil  tampered with tls/record:chat#6 client1 -> server1 (flipped 1 bit of ciphertext)
+12:51:37.121 [E] fwd   tls/record:chat#6 client1 -> server1: from D to F (3 frames)
+12:51:37.162 [F] fwd   tls/record:chat#6 client1 -> server1: from E to local host
+12:51:37.169 [server1] tls   record #6 (chat) from client1 REJECTED: Unsupported state or unable to authenticate data
+12:51:37.169 [server1] tls   handshake/session with client1 ABORTED: bad_record_mac
+12:51:37.169 [server1] send  tls/alert -> client1 via router F: 102 B in 1 frame(s)
+12:51:37.169 [F] fwd   tls/alert server1 -> client1: from local host server1 to E (2 frames)
+12:51:37.190 [E] fwd   tls/alert server1 -> client1: from F to D (2 frames)
+12:51:37.211 [D] fwd   tls/alert server1 -> client1: from E to C (2 frames)
+12:51:37.235 [C] fwd   tls/alert server1 -> client1: from D to A (2 frames)
+12:51:37.255 [A] fwd   tls/alert server1 -> client1: from C to local host
+12:51:37.257 [client1] tls   <- server1: alert "bad_record_mac"
 >>> E$ tamper off
-20:54:43.027 [E] cli   tampering with forwarded records: off
->>> A$ send F Після атаки - нове рукостискання і нові ключі
-20:54:43.328 [A] tls   -> F: ClientHello "привіт" (client random 7b00458a8318...)
-20:54:43.328 [A] send  tls/client_hello -> F via C: 231 B in 2 frame(s)
-20:54:43.350 [C] fwd   tls/client_hello A -> F: from A to D (2 frames)
-20:54:43.370 [D] fwd   tls/client_hello A -> F: from C to E (2 frames)
-20:54:43.392 [E] fwd   tls/client_hello A -> F: from D to F (2 frames)
-20:54:43.413 [F] tls   <- A: ClientHello (client random 7b00458a8318...)
-20:54:43.414 [F] tls   -> A: ServerHello "привіт сервера" (server random 0321d79be7e6...) + X.509 certificate
-20:54:43.414 [F] send  tls/server_hello -> A via E: 1517 B in 13 frame(s)
-20:54:43.662 [E] fwd   tls/server_hello F -> A: from F to D (13 frames)
-20:54:43.904 [D] fwd   tls/server_hello F -> A: from E to C (13 frames)
-20:54:44.150 [C] fwd   tls/server_hello F -> A: from D to A (13 frames)
-20:54:44.396 [A] tls   <- F: ServerHello (server random 0321d79be7e6...) + certificate
-20:54:44.401 [CA] check certificate CN=F issuer=RGR Root CA for "F": OK
-20:54:44.403 [A] tls   certificate of F is valid: CN=F, issuer "RGR Root CA", serial 16be6777233b..., confirmed by CA server
-20:54:44.404 [A] tls   -> F: ClientKeyExchange (premaster 48 B encrypted with F's public key, RSA-OAEP)
-20:54:44.404 [A] send  tls/key_exchange -> F via C: 464 B in 4 frame(s)
-20:54:44.404 [A] tls   session keys derived from client random + server random + premaster (master secret id bdb20cbbaf691d00)
-20:54:44.405 [A] tls   -> F: Finished "готовий" (encrypted with session key)
-20:54:44.405 [A] send  tls/record:finished#0 -> F via C: 278 B in 3 frame(s)
-20:54:44.466 [C] fwd   tls/key_exchange A -> F: from A to D (4 frames)
-20:54:44.525 [C] fwd   tls/record:finished#0 A -> F: from A to D (3 frames)
-20:54:44.526 [D] fwd   tls/key_exchange A -> F: from C to E (4 frames)
-20:54:44.585 [D] fwd   tls/record:finished#0 A -> F: from C to E (3 frames)
-20:54:44.586 [E] fwd   tls/key_exchange A -> F: from D to F (4 frames)
-20:54:44.645 [E] fwd   tls/record:finished#0 A -> F: from D to F (3 frames)
-20:54:44.649 [F] tls   <- A: ClientKeyExchange, premaster decrypted with own private key
-20:54:44.650 [F] tls   session keys derived from client random + server random + premaster (master secret id bdb20cbbaf691d00)
-20:54:44.707 [F] tls   <- A: Finished "готовий" decrypted, handshake transcript verified
-20:54:44.708 [F] tls   -> A: Finished "готовий" (encrypted with session key)
-20:54:44.708 [F] send  tls/record:finished#0 -> A via E: 278 B in 3 frame(s)
-20:54:44.708 [F] tls   handshake with A complete in 1295 ms: secure channel established (AES-256-GCM, key id bdb20cbbaf691d00)
-20:54:44.749 [E] fwd   tls/record:finished#0 F -> A: from F to D (3 frames)
-20:54:44.791 [D] fwd   tls/record:finished#0 F -> A: from E to C (3 frames)
-20:54:44.832 [C] fwd   tls/record:finished#0 F -> A: from D to A (3 frames)
-20:54:44.873 [A] tls   <- F: Finished "готовий" decrypted, handshake transcript verified
-20:54:44.873 [A] tls   handshake with F complete in 1545 ms: secure channel established (AES-256-GCM, key id bdb20cbbaf691d00)
-20:54:44.873 [A] chat  -> F: "Після атаки - нове рукостискання і нові ключі" (record #1, 93 B ciphertext)
-20:54:44.873 [A] send  tls/record:chat#1 -> F via C: 286 B in 3 frame(s)
-20:54:44.914 [C] fwd   tls/record:chat#1 A -> F: from A to D (3 frames)
-20:54:44.954 [D] fwd   tls/record:chat#1 A -> F: from C to E (3 frames)
-20:54:44.996 [E] fwd   tls/record:chat#1 A -> F: from D to F (3 frames)
-20:54:45.037 [F] chat  A: "Після атаки - нове рукостискання і нові ключі" (record #1, decrypted and authenticated)
+12:51:37.257 [E] cli   tampering with forwarded records: off
+>>> client1$ send server1 Після атаки - нове рукостискання і нові ключі
+12:51:37.558 [client1] tls   -> server1: ClientHello "привіт" (client random fedc0bae4d34...)
+12:51:37.559 [client1] send  tls/client_hello -> server1 via router A: 209 B in 2 frame(s)
+12:51:37.561 [A] fwd   tls/client_hello client1 -> server1: from local host client1 to C (3 frames)
+12:51:37.601 [C] fwd   tls/client_hello client1 -> server1: from A to D (3 frames)
+12:51:37.642 [D] fwd   tls/client_hello client1 -> server1: from C to E (3 frames)
+12:51:37.682 [E] fwd   tls/client_hello client1 -> server1: from D to F (3 frames)
+12:51:37.723 [F] fwd   tls/client_hello client1 -> server1: from E to local host
+12:51:37.726 [server1] tls   <- client1: ClientHello (client random fedc0bae4d34...)
+12:51:37.726 [server1] tls   -> client1: ServerHello "привіт сервера" (server random 0ef6874da8c7...) + X.509 certificate
+12:51:37.726 [server1] send  tls/server_hello -> client1 via router F: 1511 B in 13 frame(s)
+12:51:37.740 [F] fwd   tls/server_hello server1 -> client1: from local host server1 to E (13 frames)
+12:51:37.986 [E] fwd   tls/server_hello server1 -> client1: from F to D (13 frames)
+12:51:38.232 [D] fwd   tls/server_hello server1 -> client1: from E to C (13 frames)
+12:51:38.478 [C] fwd   tls/server_hello server1 -> client1: from D to A (13 frames)
+12:51:38.723 [A] fwd   tls/server_hello server1 -> client1: from C to local host
+12:51:38.737 [client1] tls   <- server1: ServerHello (server random 0ef6874da8c7...) + certificate
+12:51:38.743 [CA] check certificate CN=server1 issuer=RGR Root CA for "server1": OK
+12:51:38.744 [client1] tls   certificate of server1 is valid: CN=server1, issuer "RGR Root CA", serial 4b7e45a44234..., confirmed by CA server
+12:51:38.745 [client1] tls   -> server1: ClientKeyExchange (premaster 48 B encrypted with server1's public key, RSA-OAEP)
+12:51:38.745 [client1] send  tls/key_exchange -> server1 via router A: 442 B in 4 frame(s)
+12:51:38.746 [client1] tls   session keys derived from client random + server random + premaster (master secret id 1562ed4a83db3bf2)
+12:51:38.746 [client1] tls   -> server1: Finished "готовий" (encrypted with session key)
+12:51:38.746 [client1] send  tls/record:finished#0 -> server1 via router A: 256 B in 3 frame(s)
+12:51:38.749 [A] fwd   tls/key_exchange client1 -> server1: from local host client1 to C (4 frames)
+12:51:38.752 [A] fwd   tls/record:finished#0 client1 -> server1: from local host client1 to C (3 frames)
+12:51:38.810 [C] fwd   tls/key_exchange client1 -> server1: from A to D (4 frames)
+12:51:38.871 [C] fwd   tls/record:finished#0 client1 -> server1: from A to D (3 frames)
+12:51:38.871 [D] fwd   tls/key_exchange client1 -> server1: from C to E (4 frames)
+12:51:38.932 [D] fwd   tls/record:finished#0 client1 -> server1: from C to E (3 frames)
+12:51:38.932 [E] fwd   tls/key_exchange client1 -> server1: from D to F (4 frames)
+12:51:38.994 [E] fwd   tls/record:finished#0 client1 -> server1: from D to F (3 frames)
+12:51:38.995 [F] fwd   tls/key_exchange client1 -> server1: from E to local host
+12:51:39.000 [server1] tls   <- client1: ClientKeyExchange, premaster decrypted with own private key
+12:51:39.000 [server1] tls   session keys derived from client random + server random + premaster (master secret id 1562ed4a83db3bf2)
+12:51:39.056 [F] fwd   tls/record:finished#0 client1 -> server1: from E to local host
+12:51:39.060 [server1] tls   <- client1: Finished "готовий" decrypted, handshake transcript verified
+12:51:39.060 [server1] tls   -> client1: Finished "готовий" (encrypted with session key)
+12:51:39.061 [server1] send  tls/record:finished#0 -> client1 via router F: 256 B in 3 frame(s)
+12:51:39.061 [server1] tls   handshake with client1 complete in 1335 ms: secure channel established (AES-256-GCM, key id 1562ed4a83db3bf2)
+12:51:39.063 [F] fwd   tls/record:finished#0 server1 -> client1: from local host server1 to E (3 frames)
+12:51:39.103 [E] fwd   tls/record:finished#0 server1 -> client1: from F to D (3 frames)
+12:51:39.145 [D] fwd   tls/record:finished#0 server1 -> client1: from E to C (3 frames)
+12:51:39.185 [C] fwd   tls/record:finished#0 server1 -> client1: from D to A (3 frames)
+12:51:39.227 [A] fwd   tls/record:finished#0 server1 -> client1: from C to local host
+12:51:39.229 [client1] tls   <- server1: Finished "готовий" decrypted, handshake transcript verified
+12:51:39.229 [client1] tls   handshake with server1 complete in 1671 ms: secure channel established (AES-256-GCM, key id 1562ed4a83db3bf2)
+12:51:39.230 [client1] chat  -> server1: "Після атаки - нове рукостискання і нові ключі" (record #1, 93 B ciphertext)
+12:51:39.230 [client1] send  tls/record:chat#1 -> server1 via router A: 264 B in 3 frame(s)
+12:51:39.233 [A] fwd   tls/record:chat#1 client1 -> server1: from local host client1 to C (3 frames)
+12:51:39.273 [C] fwd   tls/record:chat#1 client1 -> server1: from A to D (3 frames)
+12:51:39.315 [D] fwd   tls/record:chat#1 client1 -> server1: from C to E (3 frames)
+12:51:39.355 [E] fwd   tls/record:chat#1 client1 -> server1: from D to F (3 frames)
+12:51:39.397 [F] fwd   tls/record:chat#1 client1 -> server1: from E to local host
+12:51:39.399 [server1] chat  client1: "Після атаки - нове рукостискання і нові ключі" (record #1, decrypted and authenticated)
 
-=============== Крок 9. Атака: вузол M із самопідписаним сертифікатом ===============
->>> A$ connect M
-20:54:45.340 [A] tls   -> M: ClientHello "привіт" (client random f8e5a84a2a6d...)
-20:54:45.340 [A] send  tls/client_hello -> M via C: 231 B in 2 frame(s)
-20:54:45.361 [C] fwd   tls/client_hello A -> M: from A to D (2 frames)
-20:54:45.382 [D] fwd   tls/client_hello A -> M: from C to E (2 frames)
-20:54:45.403 [E] fwd   tls/client_hello A -> M: from D to F (2 frames)
-20:54:45.424 [F] fwd   tls/client_hello A -> M: from E to M (2 frames)
-20:54:45.448 [M] tls   <- A: ClientHello (client random f8e5a84a2a6d...)
-20:54:45.448 [M] tls   -> A: ServerHello "привіт сервера" (server random 07a52c4a1a86...) + X.509 certificate
-20:54:45.450 [M] send  tls/server_hello -> A via F: 1393 B in 12 frame(s)
-20:54:45.674 [F] fwd   tls/server_hello M -> A: from M to E (12 frames)
-20:54:45.901 [E] fwd   tls/server_hello M -> A: from F to D (12 frames)
-20:54:46.125 [D] fwd   tls/server_hello M -> A: from E to C (12 frames)
-20:54:46.347 [C] fwd   tls/server_hello M -> A: from D to A (12 frames)
-20:54:46.571 [A] tls   <- M: ServerHello (server random 07a52c4a1a86...) + certificate
-20:54:46.572 [A] tls   handshake/session with M ABORTED: bad_certificate: issuer "M" is not the trusted root CA
-20:54:46.573 [A] send  tls/alert -> M via C: 166 B in 2 frame(s)
-20:54:46.573 [A] cli   connect failed: bad_certificate: issuer "M" is not the trusted root CA
-20:54:46.594 [C] fwd   tls/alert A -> M: from A to D (2 frames)
-20:54:46.615 [D] fwd   tls/alert A -> M: from C to E (2 frames)
-20:54:46.636 [E] fwd   tls/alert A -> M: from D to F (2 frames)
-20:54:46.657 [F] fwd   tls/alert A -> M: from E to M (2 frames)
-20:54:46.677 [M] tls   <- A: alert "bad_certificate: issuer "M" is not the trusted root CA"
+=============== Крок 10. Атака: сервер mallory із самопідписаним сертифікатом ===============
+>>> client1$ connect mallory
+12:51:39.701 [client1] tls   -> mallory: ClientHello "привіт" (client random 06e71beae543...)
+12:51:39.702 [client1] send  tls/client_hello -> mallory via router A: 209 B in 2 frame(s)
+12:51:39.704 [A] fwd   tls/client_hello client1 -> mallory: from local host client1 to C (3 frames)
+12:51:39.746 [C] fwd   tls/client_hello client1 -> mallory: from A to D (3 frames)
+12:51:39.788 [D] fwd   tls/client_hello client1 -> mallory: from C to E (3 frames)
+12:51:39.828 [E] fwd   tls/client_hello client1 -> mallory: from D to F (3 frames)
+12:51:39.869 [F] fwd   tls/client_hello client1 -> mallory: from E to G (3 frames)
+12:51:39.911 [G] fwd   tls/client_hello client1 -> mallory: from F to local host
+12:51:39.916 [mallory] tls   <- client1: ClientHello (client random 06e71beae543...)
+12:51:39.916 [mallory] tls   -> client1: ServerHello "привіт сервера" (server random b2814faefcb6...) + X.509 certificate
+12:51:39.917 [mallory] send  tls/server_hello -> client1 via router G: 1387 B in 12 frame(s)
+12:51:39.932 [G] fwd   tls/server_hello mallory -> client1: from local host mallory to F (12 frames)
+12:51:40.157 [F] fwd   tls/server_hello mallory -> client1: from G to E (12 frames)
+12:51:40.380 [E] fwd   tls/server_hello mallory -> client1: from F to D (12 frames)
+12:51:40.605 [D] fwd   tls/server_hello mallory -> client1: from E to C (12 frames)
+12:51:40.829 [C] fwd   tls/server_hello mallory -> client1: from D to A (12 frames)
+12:51:41.055 [A] fwd   tls/server_hello mallory -> client1: from C to local host
+12:51:41.069 [client1] tls   <- mallory: ServerHello (server random b2814faefcb6...) + certificate
+12:51:41.071 [client1] tls   handshake/session with mallory ABORTED: bad_certificate: issuer "mallory" is not the trusted root CA
+12:51:41.072 [client1] send  tls/alert -> mallory via router A: 150 B in 2 frame(s)
+12:51:41.072 [client1] cli   connect failed: bad_certificate: issuer "mallory" is not the trusted root CA
+12:51:41.073 [A] fwd   tls/alert client1 -> mallory: from local host client1 to C (2 frames)
+12:51:41.094 [C] fwd   tls/alert client1 -> mallory: from A to D (2 frames)
+12:51:41.115 [D] fwd   tls/alert client1 -> mallory: from C to E (2 frames)
+12:51:41.136 [E] fwd   tls/alert client1 -> mallory: from D to F (2 frames)
+12:51:41.157 [F] fwd   tls/alert client1 -> mallory: from E to G (2 frames)
+12:51:41.178 [G] fwd   tls/alert client1 -> mallory: from F to local host
+12:51:41.178 [mallory] tls   <- client1: alert "bad_certificate: issuer "mallory" is not the trusted root CA"
 
-=============== Крок 10. Атака: M пред'являє справжній сертифікат E ===============
->>> M$ steal E
-20:54:47.082 [M] evil  now presenting the real certificate of E (without its private key)
->>> A$ connect M
-20:54:47.276 [A] tls   -> M: ClientHello "привіт" (client random 4a4d6cfd369e...)
-20:54:47.276 [A] send  tls/client_hello -> M via C: 231 B in 2 frame(s)
-20:54:47.297 [C] fwd   tls/client_hello A -> M: from A to D (2 frames)
-20:54:47.318 [D] fwd   tls/client_hello A -> M: from C to E (2 frames)
-20:54:47.339 [E] fwd   tls/client_hello A -> M: from D to F (2 frames)
-20:54:47.360 [F] fwd   tls/client_hello A -> M: from E to M (2 frames)
-20:54:47.382 [M] tls   <- A: ClientHello (client random 4a4d6cfd369e...)
-20:54:47.382 [M] tls   -> A: ServerHello "привіт сервера" (server random ffc1343764b8...) + X.509 certificate
-20:54:47.383 [M] send  tls/server_hello -> A via F: 1517 B in 13 frame(s)
-20:54:47.631 [F] fwd   tls/server_hello M -> A: from M to E (13 frames)
-20:54:47.878 [E] fwd   tls/server_hello M -> A: from F to D (13 frames)
-20:54:48.124 [D] fwd   tls/server_hello M -> A: from E to C (13 frames)
-20:54:48.370 [C] fwd   tls/server_hello M -> A: from D to A (13 frames)
-20:54:48.615 [A] tls   <- M: ServerHello (server random ffc1343764b8...) + certificate
-20:54:48.616 [A] tls   handshake/session with M ABORTED: bad_certificate: certificate is issued to "E", expected "M"
-20:54:48.616 [A] send  tls/alert -> M via C: 173 B in 2 frame(s)
-20:54:48.617 [A] cli   connect failed: bad_certificate: certificate is issued to "E", expected "M"
-20:54:48.638 [C] fwd   tls/alert A -> M: from A to D (2 frames)
-20:54:48.658 [D] fwd   tls/alert A -> M: from C to E (2 frames)
-20:54:48.679 [E] fwd   tls/alert A -> M: from D to F (2 frames)
-20:54:48.701 [F] fwd   tls/alert A -> M: from E to M (2 frames)
-20:54:48.721 [M] tls   <- A: alert "bad_certificate: certificate is issued to "E", expected "M""
+=============== Крок 11. Атака: mallory пред'являє справжній сертифікат server1 ===============
+>>> mallory$ steal server1
+12:51:41.579 [mallory] evil  now presenting the real certificate of server1 (without its private key)
+>>> client1$ connect mallory
+12:51:41.774 [client1] tls   -> mallory: ClientHello "привіт" (client random 806e67c83282...)
+12:51:41.775 [client1] send  tls/client_hello -> mallory via router A: 209 B in 2 frame(s)
+12:51:41.776 [A] fwd   tls/client_hello client1 -> mallory: from local host client1 to C (3 frames)
+12:51:41.818 [C] fwd   tls/client_hello client1 -> mallory: from A to D (3 frames)
+12:51:41.860 [D] fwd   tls/client_hello client1 -> mallory: from C to E (3 frames)
+12:51:41.901 [E] fwd   tls/client_hello client1 -> mallory: from D to F (3 frames)
+12:51:41.943 [F] fwd   tls/client_hello client1 -> mallory: from E to G (3 frames)
+12:51:41.983 [G] fwd   tls/client_hello client1 -> mallory: from F to local host
+12:51:41.986 [mallory] tls   <- client1: ClientHello (client random 806e67c83282...)
+12:51:41.986 [mallory] tls   -> client1: ServerHello "привіт сервера" (server random 8ee538005716...) + X.509 certificate
+12:51:41.987 [mallory] send  tls/server_hello -> client1 via router G: 1511 B in 13 frame(s)
+12:51:42.002 [G] fwd   tls/server_hello mallory -> client1: from local host mallory to F (13 frames)
+12:51:42.248 [F] fwd   tls/server_hello mallory -> client1: from G to E (13 frames)
+12:51:42.494 [E] fwd   tls/server_hello mallory -> client1: from F to D (13 frames)
+12:51:42.739 [D] fwd   tls/server_hello mallory -> client1: from E to C (13 frames)
+12:51:42.981 [C] fwd   tls/server_hello mallory -> client1: from D to A (13 frames)
+12:51:43.225 [A] fwd   tls/server_hello mallory -> client1: from C to local host
+12:51:43.239 [client1] tls   <- mallory: ServerHello (server random 8ee538005716...) + certificate
+12:51:43.240 [client1] tls   handshake/session with mallory ABORTED: bad_certificate: certificate is issued to "server1", expected "mallory"
+12:51:43.241 [client1] send  tls/alert -> mallory via router A: 163 B in 2 frame(s)
+12:51:43.241 [client1] cli   connect failed: bad_certificate: certificate is issued to "server1", expected "mallory"
+12:51:43.241 [A] fwd   tls/alert client1 -> mallory: from local host client1 to C (2 frames)
+12:51:43.262 [C] fwd   tls/alert client1 -> mallory: from A to D (2 frames)
+12:51:43.283 [D] fwd   tls/alert client1 -> mallory: from C to E (2 frames)
+12:51:43.305 [E] fwd   tls/alert client1 -> mallory: from D to F (2 frames)
+12:51:43.325 [F] fwd   tls/alert client1 -> mallory: from E to G (2 frames)
+12:51:43.345 [G] fwd   tls/alert client1 -> mallory: from F to local host
+12:51:43.345 [mallory] tls   <- client1: alert "bad_certificate: certificate is issued to "server1", expected "mallory""
 
-=============== Крок 11. Статистика каналів ===============
+=============== Крок 12. Статистика каналів і сеанси ===============
 >>> A$ stats
 >>> D$ stats
 >>> F$ stats
->>> A$ sessions
-20:54:49.118 [A] cli   link stats of A: sent 263 packets in 335 frames (26584 B), received 253 packets in 311 frames, oversized frames dropped: 0
-20:54:49.119 [A] cli   sessions of A:
-20:54:49.119 [A] cli     F: client, established, key id bdb20cbbaf691d00, records sent 2, received 1
-20:54:49.119 [D] cli   link stats of D: sent 362 packets in 488 frames (39904 B), received 196 packets in 322 frames, oversized frames dropped: 0
-20:54:49.119 [F] cli   link stats of F: sent 181 packets in 243 frames (19823 B), received 184 packets in 279 frames, oversized frames dropped: 0
+>>> client1$ sessions
+>>> server1$ sessions
+12:51:43.741 [A] cli   link stats of A: sent 345 packets in 422 frames (37828 B), received 323 packets in 381 frames, oversized frames dropped: 0
+12:51:43.741 [client1] cli   sessions of client1:
+12:51:43.741 [client1] cli     server1: client, established, key id 1562ed4a83db3bf2, records sent 2, received 1
+12:51:43.741 [server1] cli   sessions of server1:
+12:51:43.741 [server1] cli     client1: server, established, key id 1562ed4a83db3bf2, records sent 1, received 2
+12:51:43.742 [D] cli   link stats of D: sent 469 packets in 623 frames (57177 B), received 253 packets in 407 frames, oversized frames dropped: 0
+12:51:43.742 [F] cli   link stats of F: sent 235 packets in 299 frames (27065 B), received 235 packets in 335 frames, oversized frames dropped: 0
 
 Demo finished, full log: logs/demo.log

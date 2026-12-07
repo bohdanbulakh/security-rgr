@@ -5,7 +5,9 @@
   "private": true,
   "scripts": {
     "ca": "node ca.js",
-    "node": "node peer.js",
+    "router": "node router.js",
+    "server": "node server.js",
+    "client": "node client.js",
     "demo": "node demo.js"
   },
   "engines": {

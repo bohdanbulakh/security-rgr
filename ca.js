@@ -1,4 +1,5 @@
-// Центр сертифікації (CA): видає сертифікати вузлам і перевіряє їх на запит клієнтів
+// Центр сертифікації (CA) - окремий застосунок. Видає сертифікати серверам
+// за запитом CSR і перевіряє сертифікати на запит клієнтів.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -16,9 +17,9 @@ if (!ENROLL_SECRET) {
     process.exit(1);
 }
 
-// Реєстр: сертифікат можна отримати лише для вузла з топології, який не позначений як rogue
+// Реєстр: сертифікат можна отримати лише для сервера з топології, який не позначений як rogue
 const registry = new Set(
-    Object.entries(topology.nodes).filter(([, node]) => !node.rogue).map(([name]) => name),
+    Object.entries(topology.servers).filter(([, server]) => !server.rogue).map(([name]) => name),
 );
 
 const rootKeys = pki.generateKeyPair();
@@ -27,7 +28,7 @@ const pkiDir = path.join(__dirname, 'pki');
 fs.mkdirSync(pkiDir, { recursive: true });
 fs.writeFileSync(path.join(pkiDir, 'root.crt'), rootPem);
 
-// name -> { pem, serial }: чинний сертифікат кожного вузла
+// name -> { pem, serial }: чинний сертифікат кожного сервера
 const issued = new Map();
 const revoked = new Set();
 
@@ -61,7 +62,7 @@ function readJson(req) {
 }
 
 function enroll({ name, token, csr }) {
-    if (!registry.has(name)) return [403, { error: `node "${name}" is not registered at CA` }];
+    if (!registry.has(name)) return [403, { error: `server "${name}" is not registered at CA` }];
     if (!checkEnrollToken(ENROLL_SECRET, name, token)) return [403, { error: 'invalid enrollment token' }];
     let parsed;
     try {
@@ -120,5 +121,5 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, '127.0.0.1', () => {
     const root = pki.describeCertificate(rootPem);
     log('start', `listening on http://127.0.0.1:${PORT}, root "${root.subject}" serial ${root.serial.slice(0, 16)}...`);
-    log('start', `registered nodes: ${[...registry].join(', ')}`);
+    log('start', `registered servers: ${[...registry].join(', ')}`);
 });

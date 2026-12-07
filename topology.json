@@ -5,14 +5,14 @@
     "bandwidth": 8192,
     "latency": 5
   },
-  "nodes": {
+  "routers": {
     "A": { "port": 5001 },
     "B": { "port": 5002 },
     "C": { "port": 5003 },
     "D": { "port": 5004 },
     "E": { "port": 5005 },
     "F": { "port": 5006 },
-    "M": { "port": 5099, "rogue": true }
+    "G": { "port": 5007 }
   },
   "links": [
     ["A", "B"],
@@ -21,6 +21,15 @@
     ["C", "D"],
     ["D", "E"],
     ["E", "F"],
-    ["F", "M"]
-  ]
+    ["F", "G"]
+  ],
+  "servers": {
+    "server1": { "router": "F" },
+    "server2": { "router": "C" },
+    "mallory": { "router": "G", "rogue": true }
+  },
+  "clients": {
+    "client1": { "router": "A" },
+    "client2": { "router": "E" }
+  }
 }

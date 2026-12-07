@@ -1,10 +1,20 @@
 graph topology {
-    graph [rankdir=LR, bgcolor="white", pad=0.3, nodesep=0.6, ranksep=0.9, fontname="DejaVu Sans"];
-    node  [shape=circle, style=filled, fillcolor="#e8f0fe", color="#3367d6", penwidth=2, fontname="DejaVu Sans Bold", fontsize=18, width=0.7, fixedsize=true];
-    edge  [color="#5f6368", penwidth=2, fontname="DejaVu Sans", fontsize=10];
+    graph [rankdir=LR, bgcolor="white", pad=0.3, nodesep=0.5, ranksep=0.8, fontname="DejaVu Sans"];
+    node  [shape=circle, style=filled, fillcolor="#e8eaed", color="#5f6368", penwidth=2, fontname="DejaVu Sans Bold", fontsize=18, width=0.7, fixedsize=true];
+    edge  [color="#5f6368", penwidth=2.5];
 
-    CA [shape=box, style="rounded,filled", fillcolor="#fef7e0", color="#f29900", label="CA (RGR Root CA)\nHTTP 127.0.0.1:4000\nдоступний усім вузлам", fontsize=11, width=2.2, height=0.8];
-    M  [fillcolor="#fce8e6", color="#d93025", label="M"];
+    CA [shape=box, style="rounded,filled", fillcolor="#fef7e0", color="#f29900", label="CA (ca.js)\nRGR Root CA\nHTTP 127.0.0.1:4000\nдоступний клієнтам і серверам", fontsize=11, width=2.4, height=0.9, fixedsize=false];
+    A; B; C; D; E; F; G;
 
-    A -- B; A -- C; B -- D; C -- D; D -- E; E -- F; F -- M;
+    node [shape=box, style="rounded,filled", fontsize=12, width=1.2, height=0.5, fixedsize=false, penwidth=1.5];
+    client1 [fillcolor="#e6f4ea", color="#188038", label="client1\n(client.js)"];
+    client2 [fillcolor="#e6f4ea", color="#188038", label="client2\n(client.js)"];
+    server1 [fillcolor="#e8f0fe", color="#1a73e8", label="server1\n(server.js)"];
+    server2 [fillcolor="#e8f0fe", color="#1a73e8", label="server2\n(server.js)"];
+    mallory [fillcolor="#fce8e6", color="#d93025", label="mallory\n(server.js, rogue)"];
+
+    A -- B; A -- C; B -- D; C -- D; D -- E; E -- F; F -- G;
+
+    edge [style=dashed, penwidth=1.5, color="#9aa0a6"];
+    client1 -- A; C -- server2; E -- client2; F -- server1; G -- mallory;
 }

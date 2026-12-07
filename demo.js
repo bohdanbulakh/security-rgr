@@ -1,4 +1,5 @@
-// Демонстрація: запускає CA і всі вузли окремими процесами та проводить сценарій
+// Демонстрація: запускає центр сертифікації, маршрутизатори, сервери і клієнти
+// окремими процесами та проводить сценарій
 const { spawn } = require('child_process');
 const crypto = require('crypto');
 const fs = require('fs');
@@ -8,8 +9,10 @@ const topology = require('./topology.json');
 
 const ENROLL_SECRET = crypto.randomBytes(16).toString('hex');
 const COLORS = {
-    CA: '\x1b[90m', A: '\x1b[31m', B: '\x1b[32m', C: '\x1b[33m', D: '\x1b[34m',
-    E: '\x1b[35m', F: '\x1b[36m', M: '\x1b[91m', demo: '\x1b[1;97m',
+    CA: '\x1b[90m', A: '\x1b[37m', B: '\x1b[37m', C: '\x1b[37m', D: '\x1b[37m',
+    E: '\x1b[37m', F: '\x1b[37m', G: '\x1b[37m',
+    server1: '\x1b[36m', server2: '\x1b[34m', client1: '\x1b[32m', client2: '\x1b[33m',
+    mallory: '\x1b[91m', demo: '\x1b[1;97m',
 };
 const RESET = '\x1b[0m';
 
@@ -83,46 +86,59 @@ process.on('SIGINT', () => {
 });
 
 async function main() {
-    const nodes = Object.keys(topology.nodes);
-    const others = nodes.length - 1;
+    const routers = Object.keys(topology.routers);
+    const servers = Object.keys(topology.servers);
+    const clients = Object.keys(topology.clients);
+    const others = routers.length - 1;
 
-    step('Запуск центру сертифікації та вузлів');
-    print('demo', `links: ${topology.links.map(([a, b]) => `${a}-${b}`).join(', ')}; `
+    step('Запуск центру сертифікації, маршрутизаторів, серверів і клієнтів');
+    print('demo', `routers: ${routers.join(', ')}; links: ${topology.links.map(([a, b]) => `${a}-${b}`).join(', ')}; `
         + `MTU ${topology.link.mtu} B, ${topology.link.bandwidth} B/s per link`);
+    print('demo', `servers: ${servers.map((s) => `${s}@${topology.servers[s].router}`).join(', ')}; `
+        + `clients: ${clients.map((c) => `${c}@${topology.clients[c].router}`).join(', ')}`);
     start('CA', ['ca.js'], { ENROLL_SECRET });
-    await waitFor('CA', /registered nodes/);
-    const converged = nodes.map((name) => waitFor(name, new RegExp(`${others}/${others} nodes reachable`)));
-    for (const name of nodes) {
-        // Зловмисний вузол M не знає секрету реєстрації
-        start(name, ['peer.js', name], topology.nodes[name].rogue ? { ENROLL_SECRET: '' } : { ENROLL_SECRET });
-    }
+    await waitFor('CA', /registered servers/);
+    const converged = routers.map((name) => waitFor(name, new RegExp(`${others}/${others} routers reachable`)));
+    for (const name of routers) start(name, ['router.js', name], {});
     await Promise.all(converged);
+    const attached = [...servers, ...clients].map((name) => waitFor(name, /attached to router/));
+    for (const name of servers) {
+        // Зловмисний сервер mallory не знає секрету реєстрації
+        start(name, ['server.js', name], topology.servers[name].rogue ? { ENROLL_SECRET: '' } : { ENROLL_SECRET });
+    }
+    for (const name of clients) start(name, ['client.js', name], {});
+    await Promise.all(attached);
     await sleep(1500);
 
-    step('Маршрути вузла A (link-state, найкоротші шляхи)');
+    step('Маршрути маршрутизатора A (link-state, найкоротші шляхи)');
     command('A', 'routes');
     await sleep(500);
 
-    step('TLS-рукостискання A <-> F через проміжні вузли B, D, E');
-    command('A', 'connect F');
-    await waitFor('A', /handshake with F complete/);
+    step('TLS-рукостискання client1 (A) <-> server1 (F) через маршрутизатори B, D, E');
+    command('client1', 'connect server1');
+    await waitFor('client1', /handshake with server1 complete/);
     await sleep(300);
 
     step('Обмін повідомленнями чату по захищеному каналу');
-    command('A', 'send F Привіт, F! Це захищене повідомлення від A');
-    await waitFor('F', /\[F\] chat\s+A:/);
-    command('F', 'send A Привіт, A! Отримав, відповідаю тим самим каналом');
-    await waitFor('A', /\[A\] chat\s+F:/);
+    command('client1', 'send server1 Привіт, server1! Це захищене повідомлення від client1');
+    await waitFor('server1', /\[server1\] chat\s+client1:/);
+    command('server1', 'send client1 Привіт, client1! Отримав, відповідаю тим самим каналом');
+    await waitFor('client1', /\[client1\] chat\s+server1:/);
     await sleep(300);
 
     step('Передача текстового файлу по захищеному каналу');
-    command('A', 'file F samples/secret.txt');
-    await waitFor('F', /secret\.txt.*SHA-256/);
+    command('client1', 'file server1 samples/secret.txt');
+    await waitFor('server1', /secret\.txt.*SHA-256/);
     await sleep(300);
 
-    step('Бродкаст від C з урахуванням топології');
-    command('C', 'bcast Загальне повідомлення для всіх вузлів мережі');
-    await Promise.all(nodes.filter((n) => n !== 'C').map((n) => waitFor(n, /message from C/)));
+    step('Інша пара: client2 (E) <-> server2 (C)');
+    command('client2', 'send server2 Привіт, server2! Пише client2 з іншого кінця мережі');
+    await waitFor('server2', /\[server2\] chat\s+client2:/);
+    await sleep(300);
+
+    step('Бродкаст від server2 з урахуванням топології');
+    command('server2', 'bcast Загальне повідомлення для всіх вузлів мережі');
+    await Promise.all([...servers, ...clients].filter((n) => n !== 'server2').map((n) => waitFor(n, /message from server2/)));
     await sleep(300);
 
     step('Обрив каналу B-D: перебудова маршрутів');
@@ -131,36 +147,37 @@ async function main() {
     await sleep(1500);
     command('A', 'routes');
     await sleep(300);
-    command('A', 'send F Канал B-D впав, а сеанс працює далі через C');
-    await waitFor('F', /\[F\] chat\s+A:.*через C/);
+    command('client1', 'send server1 Канал B-D впав, а сеанс працює далі через C');
+    await waitFor('server1', /\[server1\] chat\s+client1:.*через C/);
     await sleep(300);
 
-    step('Атака: проміжний вузол E змінює зашифрований запис');
+    step('Атака: маршрутизатор E змінює зашифрований запис');
     command('E', 'tamper on');
-    command('A', 'send F Це повідомлення буде змінене по дорозі');
-    await waitFor('F', /REJECTED/);
-    await waitFor('A', /alert/);
+    command('client1', 'send server1 Це повідомлення буде змінене по дорозі');
+    await waitFor('server1', /REJECTED/);
+    await waitFor('client1', /alert/);
     command('E', 'tamper off');
     await sleep(300);
-    command('A', 'send F Після атаки - нове рукостискання і нові ключі');
-    await waitFor('F', /\[F\] chat\s+A:.*нові ключі/);
+    command('client1', 'send server1 Після атаки - нове рукостискання і нові ключі');
+    await waitFor('server1', /\[server1\] chat\s+client1:.*нові ключі/);
     await sleep(300);
 
-    step('Атака: вузол M із самопідписаним сертифікатом');
-    command('A', 'connect M');
-    await waitFor('A', /ABORTED/);
+    step('Атака: сервер mallory із самопідписаним сертифікатом');
+    command('client1', 'connect mallory');
+    await waitFor('client1', /ABORTED/);
     await sleep(500);
 
-    step('Атака: M пред\'являє справжній сертифікат E');
-    command('M', 'steal E');
+    step('Атака: mallory пред\'являє справжній сертифікат server1');
+    command('mallory', 'steal server1');
     await sleep(200);
-    command('A', 'connect M');
-    await waitFor('A', /ABORTED/);
+    command('client1', 'connect mallory');
+    await waitFor('client1', /ABORTED/);
     await sleep(500);
 
-    step('Статистика каналів');
+    step('Статистика каналів і сеанси');
     for (const name of ['A', 'D', 'F']) command(name, 'stats');
-    command('A', 'sessions');
+    command('client1', 'sessions');
+    command('server1', 'sessions');
     await sleep(500);
 
     print('demo', '');
