@@ -23,7 +23,8 @@ const waiters = [];
 
 function print(name, line) {
     console.log(`${COLORS[name] || ''}${line}${RESET}`);
-    logFile.write(`${line}\n`);
+    // Процеси можуть дописати рядок уже після закриття лога під час зупинки
+    if (!logFile.writableEnded) logFile.write(`${line}\n`);
 }
 
 function start(name, args, env) {

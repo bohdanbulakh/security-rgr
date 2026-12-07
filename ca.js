@@ -6,14 +6,16 @@ const path = require('path');
 const pki = require('./lib/pki');
 const { checkEnrollToken } = require('./lib/enroll');
 const { createLogger } = require('./lib/log');
+const { loadEnv } = require('./lib/env');
 const topology = require('./topology.json');
 
+loadEnv();
 const PORT = Number(process.env.CA_PORT) || topology.ca.port;
 const ENROLL_SECRET = process.env.ENROLL_SECRET;
 const log = createLogger('CA');
 
 if (!ENROLL_SECRET) {
-    console.error('ENROLL_SECRET is not set');
+    console.error('ENROLL_SECRET is not set (add it to .env, see .env.example)');
     process.exit(1);
 }
 

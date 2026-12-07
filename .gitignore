@@ -3,3 +3,4 @@ pki/
 downloads/
 logs/
 .idea/
+.env

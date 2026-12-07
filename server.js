@@ -10,6 +10,7 @@ const { HostLink } = require('./lib/host');
 const { TlsServer } = require('./lib/tls-server');
 const { runCommands } = require('./lib/cli');
 const { createLogger } = require('./lib/log');
+const { loadEnv } = require('./lib/env');
 const topology = require('./topology.json');
 
 const id = process.argv[2];
@@ -18,6 +19,8 @@ if (!spec) {
     console.error(`Usage: node server.js <${Object.keys(topology.servers).join('|')}>`);
     process.exit(1);
 }
+// Секрет реєстрації з .env отримують лише легітимні сервери, зловмисний mallory його не знає
+if (!spec.rogue) loadEnv();
 
 const log = createLogger(id);
 const ca = createCaClient(process.env.CA_URL || `http://127.0.0.1:${topology.ca.port}`);
@@ -30,7 +33,7 @@ async function main() {
         certPem = pki.createSelfSignedCertificate(id, keys);
         log('pki', 'rogue server: CA will not issue a certificate, using a self-signed one');
     } else {
-        if (!process.env.ENROLL_SECRET) throw new Error('ENROLL_SECRET is not set');
+        if (!process.env.ENROLL_SECRET) throw new Error('ENROLL_SECRET is not set (add it to .env, see .env.example)');
         const { cert } = await ca.enroll({
             name: id,
             token: enrollToken(process.env.ENROLL_SECRET, id),

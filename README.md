@@ -56,13 +56,20 @@ npm run demo
 
 Повний лог сценарію зберігається в `logs/demo.log`. Приклад виводу - у [docs/demo-output.txt](docs/demo-output.txt).
 
-Усе можна запускати й вручну, кожен застосунок у своєму терміналі:
+Усе можна запускати й вручну, кожен застосунок у своєму терміналі. Спершу створіть файл `.env` із секретом реєстрації серверів у CA (зразок - [.env.example](.env.example)):
 
 ```bash
-ENROLL_SECRET=secret node ca.js
+cp .env.example .env
+openssl rand -hex 32      # отримане значення вписати в ENROLL_SECRET=
+```
+
+Секрет читають лише `ca.js` і легітимні сервери; `demo.js` генерує власний випадковий секрет і `.env` не потребує.
+
+```bash
+node ca.js
 node router.js A          # і так далі для B, C, D, E, F, G
-ENROLL_SECRET=secret node server.js server1
-ENROLL_SECRET=secret node server.js server2
+node server.js server1
+node server.js server2
 node server.js mallory    # зловмисний сервер, секрету не знає
 node client.js client1
 node client.js client2
